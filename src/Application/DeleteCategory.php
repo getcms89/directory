@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms89\Directory\Application;
 
+use App\Shared\Error\UserFacingError;
 use Cms89\Directory\Domain\Category;
 use Cms89\Directory\Infrastructure\Categories;
 use Cms89\Directory\Infrastructure\Entries;
@@ -24,7 +25,7 @@ final readonly class DeleteCategory
         $id = $category->id();
         $newId = $replacement?->id();
         if ($newId === $id) {
-            throw new \DomainException('Choose another category for these entries.');
+            throw new UserFacingError('Choose another category for these entries.');
         }
 
         $this->entities->getConnection()->transactional(function () use ($category, $id, $version, $expectedCount, $replacement, $newId): void {
@@ -43,7 +44,7 @@ final readonly class DeleteCategory
             }
             if ($count > 0) {
                 if (null === $replacement) {
-                    throw new \DomainException('Choose another category for these entries.');
+                    throw new UserFacingError('Choose another category for these entries.');
                 }
                 if ($count !== $this->entries->reassignCategory($category, $replacement)) {
                     throw OptimisticLockException::lockFailed(Category::class);

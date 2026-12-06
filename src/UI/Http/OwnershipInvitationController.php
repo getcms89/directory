@@ -9,6 +9,7 @@ use App\Identity\Contracts\CurrentIdentity;
 use App\Identity\Contracts\InvitedAccountRegistration;
 use App\Plugins\Contracts\PluginListContext;
 use App\Plugins\Contracts\PluginManager;
+use App\Shared\Error\UserFacingError;
 use Cms89\Directory\Application\AssignOwner;
 use Cms89\Directory\Domain\OwnershipInvitation;
 use Cms89\Directory\Infrastructure\Entries;
@@ -86,7 +87,7 @@ final class OwnershipInvitationController extends AbstractController
                         $mail->send($entry, $address, $token, $this->catalogue->locale());
                     } catch (TransportExceptionInterface|\LogicException) {
                         $this->owners->revoke($entry, $entry->version(), $token);
-                        throw new \DomainException('The invitation could not be delivered. Try again after checking mail settings.');
+                        throw new UserFacingError('The invitation could not be delivered. Try again after checking mail settings.');
                     }
                 }
                 $this->addFlash('success', $this->label(null === $token ? 'Existing account linked.' : 'Ownership invitation sent.'));
@@ -96,7 +97,7 @@ final class OwnershipInvitationController extends AbstractController
         } catch (OptimisticLockException|RetryableException) {
             $status = Response::HTTP_CONFLICT;
             ($revoke->isSubmitted() ? $revoke : $form)->addError(new FormError($this->label('The entry changed. Reload before editing again.')));
-        } catch (\DomainException $error) {
+        } catch (UserFacingError $error) {
             $form->addError(new FormError($this->label($error->getMessage())));
         }
 
@@ -147,7 +148,7 @@ final class OwnershipInvitationController extends AbstractController
                 }
                 if (!$limiter->create($request->getClientIp() ?? 'unknown')->consume()->isAccepted()) {
                     $status = Response::HTTP_TOO_MANY_REQUESTS;
-                    throw new \DomainException('Too many attempts. Please wait a while before trying again.');
+                    throw new UserFacingError('Too many attempts. Please wait a while before trying again.');
                 }
                 $data = $form->getData();
                 $this->owners->withValidInvitation(
@@ -160,7 +161,7 @@ final class OwnershipInvitationController extends AbstractController
             } catch (OptimisticLockException|RetryableException) {
                 $status = Response::HTTP_CONFLICT;
                 $form->addError(new FormError($this->label('This ownership invitation is invalid or expired.')));
-            } catch (\DomainException $error) {
+            } catch (UserFacingError $error) {
                 $form->addError(new FormError($this->label($error->getMessage())));
             }
         }

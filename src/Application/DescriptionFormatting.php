@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cms89\Directory\Application;
 
 use App\Content\Contracts\DocumentFormat;
+use App\Shared\Error\UserFacingError;
 use Cms89\Directory\Domain\Entry;
 use Cms89\Directory\Domain\EntryData;
 
@@ -43,7 +44,7 @@ final readonly class DescriptionFormatting
             $this->check($document, $error);
             $document = $this->documents->normalize($document);
             $description = trim($this->documents->plainText($document));
-        } catch (\JsonException|\DomainException) {
+        } catch (\JsonException|UserFacingError) {
             throw new InvalidFormattedDescription($error);
         }
         if ('' === $description || mb_strlen($description) > 3000) {

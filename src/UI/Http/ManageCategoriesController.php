@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cms89\Directory\UI\Http;
 
 use App\Plugins\Contracts\PluginListContext;
+use App\Shared\Error\UserFacingError;
 use Cms89\Directory\Application\DeleteCategory;
 use Cms89\Directory\Domain\Category;
 use Cms89\Directory\Infrastructure\Categories;
@@ -84,7 +85,7 @@ final class ManageCategoriesController extends AbstractController
             } catch (OptimisticLockException|RetryableException|ForeignKeyConstraintViolationException) {
                 $status = Response::HTTP_CONFLICT;
                 $form->addError(new FormError($label('The category or its entries changed. Review the confirmation before trying again.')));
-            } catch (\DomainException $error) {
+            } catch (UserFacingError $error) {
                 $form->get('replacement')->addError(new FormError($label($error->getMessage())));
             }
         }

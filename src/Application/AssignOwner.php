@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cms89\Directory\Application;
 
 use App\Identity\Contracts\ActiveAccounts;
+use App\Shared\Error\UserFacingError;
 use Cms89\Directory\Domain\Entry;
 use Cms89\Directory\Domain\OwnershipInvitation;
 use Cms89\Directory\Infrastructure\Entries;
@@ -47,7 +48,7 @@ final readonly class AssignOwner
     {
         $this->withValidInvitation($entry, $token, function (OwnershipInvitation $invitation) use ($entry, $accountId): void {
             if ($accountId !== $this->accounts->idByEmail($invitation->email())) {
-                throw new \DomainException('The invitation is invalid for this account.');
+                throw new UserFacingError('The invitation is invalid for this account.');
             }
 
             $this->link($entry, $accountId);
@@ -61,7 +62,7 @@ final readonly class AssignOwner
             $this->entries->lock($entry);
             $invitation = $this->invitations->forEntry($entry);
             if (null === $invitation || !$invitation->matches($token, new \DateTimeImmutable())) {
-                throw new \DomainException('This ownership invitation is invalid or expired.');
+                throw new UserFacingError('This ownership invitation is invalid or expired.');
             }
             $action($invitation);
         });

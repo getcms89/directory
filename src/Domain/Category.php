@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms89\Directory\Domain;
 
+use App\Shared\Error\UserFacingError;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity]
@@ -49,7 +50,7 @@ class Category
     public function rename(string $name): void
     {
         if ('' === trim($name) || mb_strlen($name) > 100) {
-            throw new \DomainException('Enter a category name of up to 100 characters.');
+            throw new UserFacingError('Enter a category name of up to 100 characters.');
         }
         $this->name = $name;
         $this->nameKey = self::key($name);

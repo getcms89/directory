@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cms89\Directory\Application;
 
 use App\Media\Contracts\MediaLibrary;
+use App\Shared\Error\UserFacingError;
 use Cms89\Directory\Domain\Category;
 use Cms89\Directory\Domain\Entry;
 use Cms89\Directory\Domain\EntryData;
@@ -45,11 +46,11 @@ final readonly class SaveEntry
             if (null !== $upload) {
                 $retained = array_filter($entry->photos(), static fn ($photo): bool => !in_array($photo->id(), $removedPhotos, true));
                 if (count($retained) >= 4) {
-                    throw new \DomainException('An entry can have up to four photos.');
+                    throw new UserFacingError('An entry can have up to four photos.');
                 }
                 $file = $this->media->upload($upload->getPathname(), $upload->getClientOriginalName());
                 if ('image' !== $file->kind) {
-                    throw new \DomainException('Choose an image.');
+                    throw new UserFacingError('Choose an image.');
                 }
             }
 

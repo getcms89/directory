@@ -11,6 +11,7 @@ use App\Media\Contracts\MediaLibrary;
 use App\Plugins\Contracts\PluginConflict;
 use App\Plugins\Contracts\PluginListContext;
 use App\Plugins\Contracts\PluginManager;
+use App\Shared\Error\UserFacingError;
 use Cms89\Directory\Application\DeleteEntry;
 use Cms89\Directory\Application\InvalidFormattedDescription;
 use Cms89\Directory\Application\SaveEntry;
@@ -73,7 +74,7 @@ final class ManageDirectoryController extends AbstractController
                 $this->addFlash('success', $this->translator->trans('Directory settings saved.', domain: 'directory', locale: $values['language']));
 
                 return $this->redirectToRoute('admin_directory', $this->list->parameters(), status: Response::HTTP_SEE_OTHER);
-            } catch (PluginConflict|\DomainException $error) {
+            } catch (PluginConflict|UserFacingError $error) {
                 $settings->addError(new FormError($error->getMessage()));
             }
         }
@@ -214,12 +215,12 @@ final class ManageDirectoryController extends AbstractController
                     $published = (bool) $form->get('published')->getData();
                 }
                 $category = $this->categories->find($categories[$data->category] ?? '')
-                    ?? throw new \DomainException($this->translator->trans('Choose an existing category.', domain: 'directory', locale: $this->catalogue->locale()));
+                    ?? throw new UserFacingError($this->translator->trans('Choose an existing category.', domain: 'directory', locale: $this->catalogue->locale()));
                 $version = $form->has('version') ? (int) $form->get('version')->getData() : null;
                 if (null === $entry) {
                     $slug = $form->get('slug')->getData();
                     if (null !== $this->entries->find($slug)) {
-                        throw new \DomainException('This URL identifier is already in use.');
+                        throw new UserFacingError('This URL identifier is already in use.');
                     }
                     $entry = new Entry($slug, $data, $category);
                 }
@@ -249,7 +250,7 @@ final class ManageDirectoryController extends AbstractController
                 $form->addError(new FormError('This URL identifier is already in use.'));
             } catch (InvalidFormattedDescription $error) {
                 $form->get('descriptionDocument')->addError(new FormError($this->translator->trans($error->getMessage(), domain: 'directory', locale: $this->catalogue->locale())));
-            } catch (\DomainException $error) {
+            } catch (UserFacingError $error) {
                 $form->addError(new FormError($this->translator->trans($error->getMessage(), domain: 'directory', locale: $this->catalogue->locale())));
             }
         }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Cms89\Directory\Application;
 
-final class InvalidFormattedDescription extends \DomainException
+use App\Shared\Error\UserFacingError;
+
+final class InvalidFormattedDescription extends UserFacingError
 {
 }

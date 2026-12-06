@@ -1,11 +1,11 @@
 {
     "name": "cms89/directory",
     "description": "A searchable, mapped and owner-managed directory for CMS89.",
-    "version": "1.4.1",
+    "version": "1.5.0",
     "type": "symfony-bundle",
     "license": "proprietary",
     "require": {
-        "cms89/plugin-api": "^1.5",
+        "cms89/plugin-api": "^1.6",
         "doctrine/doctrine-bundle": "^3.3",
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.7",

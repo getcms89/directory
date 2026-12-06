@@ -7,6 +7,7 @@ namespace Cms89\Directory\Infrastructure;
 use App\Content\Contracts\DynamicBlockType;
 use App\Content\Contracts\EditorBlockProvider;
 use App\Plugins\Contracts\PluginContribution;
+use App\Shared\Error\UserFacingError;
 use Cms89\Directory\Domain\Category;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
@@ -42,7 +43,7 @@ final readonly class DirectoryBlock implements DynamicBlockType, EditorBlockProv
         if ([] !== array_diff_key($settings, $defaults) || !is_bool($values['showMap'])
             || !in_array($values['detailLayout'], ['editorial', 'compact'], true)
             || !is_string($values['categoryId']) || ('' !== $values['categoryId'] && !preg_match('/\A[a-f0-9]{32}\z/', $values['categoryId']))) {
-            throw new \DomainException('Use valid directory block settings.');
+            throw new UserFacingError('Use valid directory block settings.');
         }
 
         return $values;

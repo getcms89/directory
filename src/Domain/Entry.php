@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms89\Directory\Domain;
 
+use App\Shared\Error\UserFacingError;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
@@ -68,7 +69,7 @@ class Entry
         Category $category,
     ) {
         if (!preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/', $slug) || strlen($slug) > 120) {
-            throw new \DomainException('Use a lowercase, URL-friendly identifier.');
+            throw new UserFacingError('Use a lowercase, URL-friendly identifier.');
         }
         $this->navigationId = bin2hex(random_bytes(16));
         $this->photos = new ArrayCollection();
@@ -223,10 +224,10 @@ class Entry
     public function addPhoto(string $assetId, string $alt, string $credit = '', ?string $creditUrl = null): void
     {
         if ($this->photos->count() >= 4) {
-            throw new \DomainException('An entry can have up to four photos.');
+            throw new UserFacingError('An entry can have up to four photos.');
         }
         if ($this->photos->exists(static fn (int $key, Photo $photo): bool => $assetId === $photo->assetId())) {
-            throw new \DomainException('This photo is already attached.');
+            throw new UserFacingError('This photo is already attached.');
         }
         $position = max([0, ...array_map(static fn (Photo $photo): int => $photo->position(), $this->photos())]) + 1;
         $this->photos->add(new Photo($this, $assetId, $alt, $position, $credit, $creditUrl));
