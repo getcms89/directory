@@ -4,7 +4,11 @@ const tags = new Map([
     ['bulletList', 'ul'],
     ['listItem', 'li'],
 ]);
-const marks = new Map([['bold', 'strong'], ['italic', 'em'], ['link', 'a']]);
+const marks = new Map([
+    ['bold', 'strong'],
+    ['italic', 'em'],
+    ['link', 'a'],
+]);
 
 function safeLink(value) {
     try {
@@ -18,7 +22,7 @@ function safeLink(value) {
 function renderNode(node) {
     if (node?.type === 'text' && typeof node.text === 'string') {
         let current = document.createTextNode(node.text);
-        for (const mark of (Array.isArray(node.marks) ? node.marks : [])) {
+        for (const mark of Array.isArray(node.marks) ? node.marks : []) {
             const tag = marks.get(mark?.type);
             if (!tag) continue;
             const wrapper = document.createElement(tag);
@@ -43,34 +47,38 @@ function renderNode(node) {
 function readInline(node, marks = []) {
     if (node.nodeType === Node.TEXT_NODE) {
         const value = node.textContent.replaceAll('\u00a0', ' ');
-        return value ? [{type: 'text', text: value, ...(marks.length ? {marks} : {})}] : [];
+        return value ? [{ type: 'text', text: value, ...(marks.length ? { marks } : {}) }] : [];
     }
     if (node.nodeType !== Node.ELEMENT_NODE) return [];
-    if (node.tagName === 'BR') return [{type: 'hardBreak'}];
-    const type = ({B: 'bold', STRONG: 'bold', I: 'italic', EM: 'italic'})[node.tagName];
+    if (node.tagName === 'BR') return [{ type: 'hardBreak' }];
+    const type = { B: 'bold', STRONG: 'bold', I: 'italic', EM: 'italic' }[node.tagName];
     const href = node.tagName === 'A' ? safeLink(node.getAttribute('href')) : null;
-    const formatting = type ? [...marks, {type}] : (href ? [...marks, {type: 'link', attrs: {href}}] : marks);
-    return [...node.childNodes].flatMap(child => readInline(child, formatting));
+    const formatting = type ? [...marks, { type }] : href ? [...marks, { type: 'link', attrs: { href } }] : marks;
+    return [...node.childNodes].flatMap((child) => readInline(child, formatting));
 }
 
 function readBlocks(element) {
     const blocks = [];
     let line = [];
     function addParagraph() {
-        if (line.length) blocks.push({type: 'paragraph', content: line});
+        if (line.length) blocks.push({ type: 'paragraph', content: line });
         line = [];
     }
     for (const node of element.childNodes) {
         if (['P', 'DIV'].includes(node.nodeName)) {
             addParagraph();
             const children = readBlocks(node);
-            blocks.push(...(children.length ? children : [{type: 'paragraph'}]));
+            blocks.push(...(children.length ? children : [{ type: 'paragraph' }]));
         } else if (['UL', 'OL'].includes(node.nodeName)) {
             addParagraph();
-            const items = [...node.children].filter(child => child.tagName === 'LI').map(child => ({
-                type: 'listItem', content: readBlocks(child),
-            })).filter(item => item.content.length);
-            if (items.length) blocks.push({type: 'bulletList', content: items});
+            const items = [...node.children]
+                .filter((child) => child.tagName === 'LI')
+                .map((child) => ({
+                    type: 'listItem',
+                    content: readBlocks(child),
+                }))
+                .filter((item) => item.content.length);
+            if (items.length) blocks.push({ type: 'bulletList', content: items });
         } else {
             line.push(...readInline(node));
         }
@@ -112,7 +120,7 @@ for (const widget of document.querySelectorAll('[data-directory-description-edit
 
     const sync = () => {
         textarea.value = content.innerText.trim();
-        storage.value = JSON.stringify({type: 'doc', version: 1, content: readBlocks(content)});
+        storage.value = JSON.stringify({ type: 'doc', version: 1, content: readBlocks(content) });
     };
 
     document.addEventListener('selectionchange', () => {
@@ -122,14 +130,14 @@ for (const widget of document.querySelectorAll('[data-directory-description-edit
         }
     });
     content.addEventListener('input', sync);
-    content.addEventListener('paste', event => {
+    content.addEventListener('paste', (event) => {
         event.preventDefault();
         document.execCommand('insertText', false, event.clipboardData.getData('text/plain'));
         sync();
     });
-    content.addEventListener('drop', event => event.preventDefault());
+    content.addEventListener('drop', (event) => event.preventDefault());
     for (const button of controls.querySelectorAll('[data-description-command]')) {
-        button.addEventListener('mousedown', event => event.preventDefault());
+        button.addEventListener('mousedown', (event) => event.preventDefault());
         button.addEventListener('click', () => {
             feedback.hidden = true;
             const command = button.dataset.descriptionCommand;
