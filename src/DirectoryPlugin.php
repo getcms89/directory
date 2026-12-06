@@ -19,7 +19,7 @@ final readonly class DirectoryPlugin implements PluginProvider
         return new PluginDefinition(
             id: 'directory',
             name: 'Directory',
-            version: '1.5.0',
+            version: '2.0.0', apiVersion: 2,
             description: 'A searchable directory with categories, an interactive map and owner-managed entries.',
             settingsRoute: 'admin_directory',
             stylesheets: ['bundles/cms89directory/directory.css'],
