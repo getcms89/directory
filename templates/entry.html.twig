@@ -104,7 +104,7 @@
         {{ theme_render('record', {
             record: {kind: 'directory-entry', layout: detailLayout, hasPhotos: entry.photos is not empty, language: language}
         }, {backLink: back, heading: heading, gallery: gallery, description: description, practical: practical, content: fallback}, fallback) }}
-        {% if location %}<script type="module" src="{{ app.request.basePath }}/bundles/cms89directory/directory.js?v=3"></script>{% endif %}
+        {% if location %}<script type="module" src="{{ asset('bundles/cms89directory/directory.js') }}"></script>{% endif %}
     {% endset %}
     {% set pageFallback %}<article class="reading">{{ content }}</article>{% endset %}
     {{ theme_render('page', {

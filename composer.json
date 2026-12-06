@@ -10,6 +10,7 @@
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.7",
         "php": ">=8.4",
+        "symfony/asset": "^8.1",
         "symfony/form": "^8.1",
         "symfony/framework-bundle": "^8.1",
         "symfony/mailer": "^8.1",
