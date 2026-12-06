@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Cms89\Directory\Infrastructure;
 
 use Cms89\Directory\Domain\Category;
+use Cms89\Directory\Domain\DirectoryConflict;
+use Cms89\Directory\Domain\Entries;
 use Cms89\Directory\Domain\Entry;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\OptimisticLockException;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
-final readonly class Entries
+#[AsAlias(Entries::class)]
+final readonly class DoctrineEntries implements Entries
 {
     public function __construct(private EntityManagerInterface $entities)
     {
@@ -26,12 +29,22 @@ final readonly class Entries
         return $this->entities->getRepository(Entry::class)->findOneBy(['navigationId' => $id]);
     }
 
+    public function add(Entry $entry): void
+    {
+        $this->entities->persist($entry);
+    }
+
+    public function remove(Entry $entry): void
+    {
+        $this->entities->remove($entry);
+    }
+
     public function lock(Entry $entry, ?int $version = null): void
     {
         $current = $this->entities->createQuery('SELECT entry.version, entry.navigationId FROM '.Entry::class.' entry WHERE entry.slug = :slug')
             ->setParameter('slug', $entry->slug())->setLockMode(LockMode::PESSIMISTIC_WRITE)->getOneOrNullResult();
         if (null === $current || $entry->navigationId() !== $current['navigationId'] || (null !== $version && $version !== (int) $current['version'])) {
-            throw OptimisticLockException::lockFailed(Entry::class);
+            throw new DirectoryConflict('The entry changed.');
         }
         $this->entities->refresh($entry);
     }

@@ -11,13 +11,12 @@ use App\Plugins\Contracts\PluginListContext;
 use App\Plugins\Contracts\PluginManager;
 use App\Shared\Error\UserFacingError;
 use Cms89\Directory\Application\AssignOwner;
+use Cms89\Directory\Application\Catalogue;
+use Cms89\Directory\Application\InvitationMailer;
+use Cms89\Directory\Domain\DirectoryConflict;
+use Cms89\Directory\Domain\Entries;
 use Cms89\Directory\Domain\OwnershipInvitation;
-use Cms89\Directory\Infrastructure\Entries;
-use Cms89\Directory\Infrastructure\OwnershipInvitationMail;
-use Cms89\Directory\Infrastructure\OwnershipInvitations;
-use Cms89\Directory\UI\Catalogue;
-use Doctrine\DBAL\Exception\RetryableException;
-use Doctrine\ORM\OptimisticLockException;
+use Cms89\Directory\Domain\OwnershipInvitations;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
@@ -57,7 +56,7 @@ final class OwnershipInvitationController extends AbstractController
         string $slug,
         Entries $entries,
         PluginListContext $list,
-        OwnershipInvitationMail $mail,
+        InvitationMailer $mail,
         FormFactoryInterface $forms,
     ): Response {
         $entry = $entries->find($slug) ?? throw $this->createNotFoundException();
@@ -100,7 +99,7 @@ final class OwnershipInvitationController extends AbstractController
 
                 return $this->redirectToRoute('admin_directory_edit', $context, status: Response::HTTP_SEE_OTHER);
             }
-        } catch (OptimisticLockException|RetryableException) {
+        } catch (DirectoryConflict) {
             $status = Response::HTTP_CONFLICT;
             ($revoke->isSubmitted() ? $revoke : $form)->addError(new FormError($this->label('The entry changed. Reload before editing again.')));
         } catch (UserFacingError $error) {
@@ -164,7 +163,7 @@ final class OwnershipInvitationController extends AbstractController
                 $mode = 'verify';
                 $form = null;
                 $status = Response::HTTP_OK;
-            } catch (OptimisticLockException|RetryableException) {
+            } catch (DirectoryConflict) {
                 $status = Response::HTTP_CONFLICT;
                 $form->addError(new FormError($this->label('This ownership invitation is invalid or expired.')));
             } catch (UserFacingError $error) {

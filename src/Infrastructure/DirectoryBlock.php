@@ -8,6 +8,8 @@ use App\Content\Contracts\DynamicBlockType;
 use App\Content\Contracts\EditorBlockProvider;
 use App\Plugins\Contracts\PluginContribution;
 use App\Shared\Error\UserFacingError;
+use Cms89\Directory\DirectoryPlugin;
+use Cms89\Directory\Domain\Categories;
 use Cms89\Directory\Domain\Category;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
@@ -15,15 +17,13 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 #[AutoconfigureTag('app.editor_block_provider')]
 final readonly class DirectoryBlock implements DynamicBlockType, EditorBlockProvider, PluginContribution
 {
-    public const string NAME = 'directory.entries';
-
     public function __construct(private Categories $categories)
     {
     }
 
     public function name(): string
     {
-        return self::NAME;
+        return DirectoryPlugin::ENTRIES_BLOCK;
     }
 
     public function pluginId(): string

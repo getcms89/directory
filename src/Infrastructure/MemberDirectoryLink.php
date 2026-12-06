@@ -7,7 +7,8 @@ namespace Cms89\Directory\Infrastructure;
 use App\Identity\Contracts\CurrentIdentity;
 use App\Identity\Contracts\MemberNavigationProvider;
 use App\Plugins\Contracts\PluginManager;
-use Cms89\Directory\UI\Catalogue;
+use Cms89\Directory\Application\Catalogue;
+use Cms89\Directory\Domain\Entries;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Contracts\Translation\TranslatorInterface;
 

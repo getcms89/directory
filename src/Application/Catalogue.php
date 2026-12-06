@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Cms89\Directory\UI;
+namespace Cms89\Directory\Application;
 
 use App\Plugins\Contracts\PluginManager;
+use Cms89\Directory\Domain\Entries;
 use Cms89\Directory\Domain\Entry;
-use Cms89\Directory\Infrastructure\Entries;
-use Cms89\Directory\UI\Http\DirectoryQuery;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
 final readonly class Catalogue
@@ -29,6 +28,7 @@ final readonly class Catalogue
         return $this->plugins->settings('directory')['heading'] ?: $this->translator->trans('Directory', domain: 'directory', locale: $this->locale());
     }
 
+    /** @return array<string, mixed> Template variables for the catalogue. */
     public function renderData(
         DirectoryQuery $query,
         string $action,

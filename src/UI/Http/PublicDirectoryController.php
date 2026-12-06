@@ -8,9 +8,10 @@ use App\Content\Contracts\BlockPage;
 use App\Content\Contracts\BlockPages;
 use App\Identity\Contracts\CurrentIdentity;
 use App\Plugins\Contracts\PluginManager;
-use Cms89\Directory\Infrastructure\DirectoryBlock;
-use Cms89\Directory\Infrastructure\Entries;
-use Cms89\Directory\UI\Catalogue;
+use Cms89\Directory\Application\Catalogue;
+use Cms89\Directory\Application\DirectoryQuery;
+use Cms89\Directory\DirectoryPlugin;
+use Cms89\Directory\Domain\Entries;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
@@ -53,7 +54,7 @@ final class PublicDirectoryController extends AbstractController
             throw $this->createNotFoundException();
         }
 
-        $mount = null === $pageSlug ? null : ($pages->mount($pageSlug, DirectoryBlock::NAME) ?? throw $this->createNotFoundException());
+        $mount = null === $pageSlug ? null : ($pages->mount($pageSlug, DirectoryPlugin::ENTRIES_BLOCK) ?? throw $this->createNotFoundException());
         $categoryId = $mount->settings['categoryId'] ?? '';
         if ('' !== $categoryId && $entry->categoryDefinition()->id() !== $categoryId) {
             throw $this->createNotFoundException();

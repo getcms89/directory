@@ -5,16 +5,15 @@ declare(strict_types=1);
 namespace Cms89\Directory\Application;
 
 use App\Shared\Error\UserFacingError;
+use Cms89\Directory\Domain\Categories;
 use Cms89\Directory\Domain\Category;
-use Cms89\Directory\Infrastructure\Categories;
-use Cms89\Directory\Infrastructure\Entries;
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\OptimisticLockException;
+use Cms89\Directory\Domain\DirectoryConflict;
+use Cms89\Directory\Domain\Entries;
 
 final readonly class DeleteCategory
 {
     public function __construct(
-        private EntityManagerInterface $entities,
+        private UnitOfWork $work,
         private Categories $categories,
         private Entries $entries,
     ) {
@@ -28,31 +27,30 @@ final readonly class DeleteCategory
             throw new UserFacingError('Choose another category for these entries.');
         }
 
-        $this->entities->getConnection()->transactional(function () use ($category, $id, $version, $expectedCount, $replacement, $newId): void {
+        $this->work->run(function () use ($category, $id, $version, $expectedCount, $replacement, $newId): void {
             $ids = null === $newId ? [$id] : [$id, $newId];
             sort($ids, \SORT_STRING);
             foreach ($ids as $lockedId) {
                 $current = $this->categories->lockVersion($lockedId);
                 if (null === $current || ($lockedId === $id && $version !== $current)) {
-                    throw OptimisticLockException::lockFailed(Category::class);
+                    throw new DirectoryConflict('The category or its entries changed.');
                 }
             }
 
             $count = $this->entries->countIn($category);
             if ($count !== $expectedCount) {
-                throw OptimisticLockException::lockFailed(Category::class);
+                throw new DirectoryConflict('The category or its entries changed.');
             }
             if ($count > 0) {
                 if (null === $replacement) {
                     throw new UserFacingError('Choose another category for these entries.');
                 }
                 if ($count !== $this->entries->reassignCategory($category, $replacement)) {
-                    throw OptimisticLockException::lockFailed(Category::class);
+                    throw new DirectoryConflict('The category or its entries changed.');
                 }
             }
 
-            $this->entities->remove($category);
-            $this->entities->flush();
+            $this->categories->remove($category);
         });
     }
 }

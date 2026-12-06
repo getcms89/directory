@@ -12,6 +12,8 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 #[AutoconfigureTag('cms89.plugin')]
 final readonly class DirectoryPlugin implements PluginProvider
 {
+    public const string ENTRIES_BLOCK = 'directory.entries';
+
     public function definition(): PluginDefinition
     {
         return new PluginDefinition(

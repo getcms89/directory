@@ -6,16 +6,15 @@ namespace Cms89\Directory\Application;
 
 use App\Identity\Contracts\ActiveAccounts;
 use App\Shared\Error\UserFacingError;
+use Cms89\Directory\Domain\Entries;
 use Cms89\Directory\Domain\Entry;
 use Cms89\Directory\Domain\OwnershipInvitation;
-use Cms89\Directory\Infrastructure\Entries;
-use Cms89\Directory\Infrastructure\OwnershipInvitations;
-use Doctrine\ORM\EntityManagerInterface;
+use Cms89\Directory\Domain\OwnershipInvitations;
 
 final readonly class AssignOwner
 {
     public function __construct(
-        private EntityManagerInterface $entities,
+        private UnitOfWork $work,
         private ActiveAccounts $accounts,
         private OwnershipInvitations $invitations,
         private Entries $entries,
@@ -25,7 +24,7 @@ final readonly class AssignOwner
     /** Return the token to deliver, or null when an existing account was linked. */
     public function invite(Entry $entry, int $version, string $email): ?string
     {
-        return $this->entities->getConnection()->transactional(function () use ($entry, $version, $email): ?string {
+        return $this->work->run(function () use ($entry, $version, $email): ?string {
             $this->entries->lock($entry, $version);
             if (null !== $id = $this->accounts->idByEmail($email)) {
                 $this->link($entry, $id);
@@ -37,12 +36,11 @@ final readonly class AssignOwner
             $expires = new \DateTimeImmutable('+7 days');
             $invitation = $this->invitations->forEntry($entry);
             if (null === $invitation) {
-                $this->entities->persist(new OwnershipInvitation($entry, $email, $token, $expires));
+                $this->invitations->add(new OwnershipInvitation($entry, $email, $token, $expires));
             } else {
                 $invitation->renew($email, $token, $expires);
             }
             $entry->touch();
-            $this->entities->flush();
 
             return $token;
         });
@@ -62,7 +60,7 @@ final readonly class AssignOwner
     /** @param \Closure(OwnershipInvitation): void $action */
     public function withValidInvitation(Entry $entry, #[\SensitiveParameter] string $token, \Closure $action): void
     {
-        $this->entities->getConnection()->transactional(function () use ($entry, $token, $action): void {
+        $this->work->run(function () use ($entry, $token, $action): void {
             $this->entries->lock($entry);
             $invitation = $this->invitations->forEntry($entry);
             if (null === $invitation || !$invitation->matches($token, new \DateTimeImmutable())) {
@@ -74,13 +72,12 @@ final readonly class AssignOwner
 
     public function revoke(Entry $entry, int $version, #[\SensitiveParameter] ?string $token = null): void
     {
-        $this->entities->getConnection()->transactional(function () use ($entry, $version, $token): void {
+        $this->work->run(function () use ($entry, $version, $token): void {
             $this->entries->lock($entry, $version);
             $invitation = $this->invitations->forEntry($entry);
             if (null !== $invitation && (null === $token || $invitation->matches($token, new \DateTimeImmutable()))) {
-                $this->entities->remove($invitation);
+                $this->invitations->remove($invitation);
                 $entry->touch();
-                $this->entities->flush();
             }
         });
     }
@@ -90,6 +87,5 @@ final readonly class AssignOwner
         $entry->administer($id, $entry->published());
         $entry->touch();
         $this->invitations->revoke($entry);
-        $this->entities->flush();
     }
 }

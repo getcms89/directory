@@ -6,8 +6,9 @@ namespace Cms89\Directory\UI;
 
 use App\Content\Contracts\BlockPresentation;
 use App\Content\Contracts\DynamicBlockRenderer;
-use Cms89\Directory\Infrastructure\DirectoryBlock;
-use Cms89\Directory\UI\Http\DirectoryQuery;
+use Cms89\Directory\Application\Catalogue;
+use Cms89\Directory\Application\DirectoryQuery;
+use Cms89\Directory\DirectoryPlugin;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -24,7 +25,7 @@ final readonly class CatalogueBlock implements DynamicBlockRenderer
 
     public function name(): string
     {
-        return DirectoryBlock::NAME;
+        return DirectoryPlugin::ENTRIES_BLOCK;
     }
 
     public function present(array $settings, array $context): BlockPresentation

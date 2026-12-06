@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Cms89\Directory\Infrastructure;
 
+use Cms89\Directory\Domain\Categories;
 use Cms89\Directory\Domain\Category;
 use Cms89\Directory\Domain\Entry;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 
-final readonly class Categories
+#[AsAlias(Categories::class)]
+final readonly class DoctrineCategories implements Categories
 {
     public function __construct(private EntityManagerInterface $entities)
     {
@@ -23,6 +26,16 @@ final readonly class Categories
     public function findByName(string $name): ?Category
     {
         return $this->entities->getRepository(Category::class)->findOneBy(['nameKey' => Category::key($name)]);
+    }
+
+    public function add(Category $category): void
+    {
+        $this->entities->persist($category);
+    }
+
+    public function remove(Category $category): void
+    {
+        $this->entities->remove($category);
     }
 
     public function lockVersion(string $id): ?int

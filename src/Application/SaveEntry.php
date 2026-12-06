@@ -6,20 +6,19 @@ namespace Cms89\Directory\Application;
 
 use App\Media\Contracts\MediaLibrary;
 use App\Shared\Error\UserFacingError;
+use Cms89\Directory\Domain\Categories;
 use Cms89\Directory\Domain\Category;
+use Cms89\Directory\Domain\DirectoryConflict;
+use Cms89\Directory\Domain\Entries;
 use Cms89\Directory\Domain\Entry;
 use Cms89\Directory\Domain\EntryData;
-use Cms89\Directory\Infrastructure\Categories;
-use Cms89\Directory\Infrastructure\Entries;
-use Cms89\Directory\Infrastructure\OwnershipInvitations;
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\OptimisticLockException;
+use Cms89\Directory\Domain\OwnershipInvitations;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 final readonly class SaveEntry
 {
     public function __construct(
-        private EntityManagerInterface $entities,
+        private UnitOfWork $work,
         private MediaLibrary $media,
         private Categories $categories,
         private OwnershipInvitations $invitations,
@@ -45,18 +44,18 @@ final readonly class SaveEntry
         array $photoDetails,
         bool $clearOwner = false,
     ): void {
-        $this->entities->getConnection()->transactional(function () use ($entry, $data, $category, $version, $ownerId, $publish, $upload, $alt, $removedPhotos, $photoDetails, $clearOwner): void {
+        $this->work->run(function () use ($entry, $data, $category, $version, $ownerId, $publish, $upload, $alt, $removedPhotos, $photoDetails, $clearOwner): void {
             $categories = array_unique([$entry->categoryDefinition()->id(), $category->id()]);
             sort($categories, \SORT_STRING);
             foreach ($categories as $id) {
                 if (null === $this->categories->lockVersion($id)) {
-                    throw OptimisticLockException::lockFailed(Category::class);
+                    throw new DirectoryConflict('A category changed.');
                 }
             }
             if (null !== $version) {
                 $this->entries->lock($entry, $version);
                 if (null === $publish && $ownerId !== $entry->ownerId()) {
-                    throw OptimisticLockException::lockFailed(Entry::class);
+                    throw new DirectoryConflict('The entry owner changed.');
                 }
             }
             $this->formatting->normalize($entry, $data, null === $version);
@@ -85,8 +84,9 @@ final readonly class SaveEntry
             if (isset($file)) {
                 $entry->addPhoto($file->id, $alt);
             }
-            $this->entities->persist($entry);
-            $this->entities->flush();
+            if (null === $version) {
+                $this->entries->add($entry);
+            }
         });
     }
 }

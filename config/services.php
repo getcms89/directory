@@ -7,5 +7,5 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 return static function (ContainerConfigurator $container): void {
     $container->services()->defaults()->autowire()->autoconfigure()
         ->load('Cms89\\Directory\\', '../src/')
-        ->exclude(['../src/Cms89DirectoryBundle.php', '../src/Domain/', '../src/UI/*Input.php', '../src/UI/Http/*Query.php']);
+        ->exclude(['../src/Cms89DirectoryBundle.php', '../src/Domain/', '../src/UI/*Input.php', '../src/UI/Http/*Query.php', '../src/Application/DirectoryQuery.php']);
 };

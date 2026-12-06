@@ -6,12 +6,13 @@ namespace Cms89\Directory\Application;
 
 use App\Media\Contracts\MediaLibrary;
 use App\Shared\Error\UserFacingError;
+use Cms89\Directory\Domain\Categories;
 use Cms89\Directory\Domain\Category;
+use Cms89\Directory\Domain\DirectoryConflict;
+use Cms89\Directory\Domain\DuplicateRecord;
+use Cms89\Directory\Domain\Entries;
 use Cms89\Directory\Domain\Entry;
 use Cms89\Directory\Domain\EntryData;
-use Cms89\Directory\Infrastructure\Categories;
-use Doctrine\DBAL\Exception\RetryableException;
-use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\Argument;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -24,7 +25,8 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 final readonly class ImportDirectory
 {
     public function __construct(
-        private EntityManagerInterface $entities,
+        private UnitOfWork $work,
+        private Entries $entries,
         private ValidatorInterface $validator,
         private Filesystem $filesystem,
         private MediaLibrary $media,
@@ -43,7 +45,7 @@ final readonly class ImportDirectory
             }
             $seen = [];
             $added = 0;
-            $this->entities->wrapInTransaction(function () use ($records, &$seen, &$added): void {
+            $this->work->run(function () use ($records, &$seen, &$added): void {
                 $categories = [];
                 foreach ($records as $index => $record) {
                     try {
@@ -54,17 +56,17 @@ final readonly class ImportDirectory
                             throw new UserFacingError('Duplicate directory id: '.$slug);
                         }
                         $seen[$slug] = true;
-                        if (null !== $this->entities->find(Entry::class, $slug)) {
+                        if (null !== $this->entries->find($slug)) {
                             continue;
                         }
-                        $this->entities->persist($this->entry($slug, $record, $categories));
+                        $this->entries->add($this->entry($slug, $record, $categories));
                         ++$added;
                     } catch (UserFacingError $error) {
                         throw new UserFacingError(sprintf('Entry %d: %s', $index + 1, $error->getMessage()), previous: $error);
                     }
                 }
             });
-        } catch (IOExceptionInterface|\JsonException|UserFacingError|RetryableException $error) {
+        } catch (IOExceptionInterface|\JsonException|UserFacingError|DirectoryConflict|DuplicateRecord $error) {
             $io->error($error->getMessage());
 
             return Command::FAILURE;
@@ -128,7 +130,7 @@ final readonly class ImportDirectory
         $category = $this->categories->findByName($name);
         if (null === $category) {
             $category = new Category($name);
-            $this->entities->persist($category);
+            $this->categories->add($category);
         } elseif ($category->version() !== $this->categories->lockVersion($category->id())) {
             throw new UserFacingError('The category changed during import. Run the import again.');
         }

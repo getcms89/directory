@@ -9,8 +9,9 @@ use App\Site\Contracts\NavigationTarget;
 use App\Site\Contracts\NavigationTargetProvider;
 use App\Site\Contracts\SitemapEntry;
 use App\Site\Contracts\SitemapProvider;
+use Cms89\Directory\Application\Catalogue;
+use Cms89\Directory\Domain\Entries;
 use Cms89\Directory\Domain\Entry;
-use Cms89\Directory\UI\Catalogue;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 

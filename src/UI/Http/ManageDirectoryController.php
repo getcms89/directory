@@ -12,20 +12,19 @@ use App\Plugins\Contracts\PluginConflict;
 use App\Plugins\Contracts\PluginListContext;
 use App\Plugins\Contracts\PluginManager;
 use App\Shared\Error\UserFacingError;
+use Cms89\Directory\Application\Catalogue;
 use Cms89\Directory\Application\DeleteEntry;
 use Cms89\Directory\Application\InvalidFormattedDescription;
 use Cms89\Directory\Application\SaveEntry;
+use Cms89\Directory\DirectoryPlugin;
+use Cms89\Directory\Domain\Categories;
+use Cms89\Directory\Domain\DirectoryConflict;
+use Cms89\Directory\Domain\DuplicateRecord;
+use Cms89\Directory\Domain\Entries;
 use Cms89\Directory\Domain\Entry;
 use Cms89\Directory\Domain\EntryData;
-use Cms89\Directory\Infrastructure\Categories;
-use Cms89\Directory\Infrastructure\DirectoryBlock;
-use Cms89\Directory\Infrastructure\Entries;
-use Cms89\Directory\Infrastructure\OwnershipInvitations;
-use Cms89\Directory\UI\Catalogue;
+use Cms89\Directory\Domain\OwnershipInvitations;
 use Cms89\Directory\UI\EntryForm;
-use Doctrine\DBAL\Exception\RetryableException;
-use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
-use Doctrine\ORM\OptimisticLockException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
@@ -80,7 +79,7 @@ final class ManageDirectoryController extends AbstractController
         }
 
         return $this->render('@Cms89Directory/admin.html.twig', [
-            'plugin' => $plugin, 'plugin_context' => $this->list->parameters(), 'placements' => $pages->placements(DirectoryBlock::NAME), 'entries' => $this->entries->forAdministration(), 'categoryCount' => count($this->categories->all()), 'settingsForm' => $settings->createView(),
+            'plugin' => $plugin, 'plugin_context' => $this->list->parameters(), 'placements' => $pages->placements(DirectoryPlugin::ENTRIES_BLOCK), 'entries' => $this->entries->forAdministration(), 'categoryCount' => count($this->categories->all()), 'settingsForm' => $settings->createView(),
         ], new Response(status: $settings->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
@@ -117,7 +116,7 @@ final class ManageDirectoryController extends AbstractController
                 $this->addFlash('success', $this->translator->trans('Directory entry deleted.', domain: 'directory', locale: $language));
 
                 return $this->redirectToRoute('admin_directory', $this->list->parameters(), status: Response::HTTP_SEE_OTHER);
-            } catch (OptimisticLockException|RetryableException) {
+            } catch (DirectoryConflict) {
                 $status = Response::HTTP_CONFLICT;
                 $form->addError(new FormError($this->translator->trans('The entry changed. Reload before deleting it.', domain: 'directory', locale: $language)));
             }
@@ -242,10 +241,10 @@ final class ManageDirectoryController extends AbstractController
                 }
 
                 return $this->redirectToRoute($administrator ? 'admin_directory' : 'directory_mine', $administrator ? $this->list->parameters() : [], status: Response::HTTP_SEE_OTHER);
-            } catch (OptimisticLockException|RetryableException) {
+            } catch (DirectoryConflict) {
                 $status = Response::HTTP_CONFLICT;
                 $form->addError(new FormError('The entry changed. Reload before editing again.'));
-            } catch (UniqueConstraintViolationException) {
+            } catch (DuplicateRecord) {
                 $status = Response::HTTP_CONFLICT;
                 $form->addError(new FormError('This URL identifier is already in use.'));
             } catch (InvalidFormattedDescription $error) {

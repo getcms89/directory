@@ -6,17 +6,14 @@ namespace Cms89\Directory\UI\Http;
 
 use App\Plugins\Contracts\PluginListContext;
 use App\Shared\Error\UserFacingError;
+use Cms89\Directory\Application\Catalogue;
 use Cms89\Directory\Application\DeleteCategory;
+use Cms89\Directory\Application\SaveCategory;
+use Cms89\Directory\Domain\Categories;
 use Cms89\Directory\Domain\Category;
-use Cms89\Directory\Infrastructure\Categories;
-use Cms89\Directory\Infrastructure\Entries;
-use Cms89\Directory\UI\Catalogue;
-use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
-use Doctrine\DBAL\Exception\RetryableException;
-use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
-use Doctrine\DBAL\LockMode;
-use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\OptimisticLockException;
+use Cms89\Directory\Domain\DirectoryConflict;
+use Cms89\Directory\Domain\DuplicateRecord;
+use Cms89\Directory\Domain\Entries;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
@@ -34,7 +31,7 @@ final class ManageCategoriesController extends AbstractController
 {
     public function __construct(
         private readonly Categories $categories,
-        private readonly EntityManagerInterface $entities,
+        private readonly SaveCategory $save,
         private readonly PluginListContext $list,
         private readonly Catalogue $catalogue,
         private readonly TranslatorInterface $translations,
@@ -82,7 +79,7 @@ final class ManageCategoriesController extends AbstractController
                 $this->addFlash('success', $label('Directory category deleted.'));
 
                 return $this->redirectToRoute('admin_directory_categories', $this->list->parameters(), status: Response::HTTP_SEE_OTHER);
-            } catch (OptimisticLockException|RetryableException|ForeignKeyConstraintViolationException) {
+            } catch (DirectoryConflict) {
                 $status = Response::HTTP_CONFLICT;
                 $form->addError(new FormError($label('The category or its entries changed. Review the confirmation before trying again.')));
             } catch (UserFacingError $error) {
@@ -124,20 +121,14 @@ final class ManageCategoriesController extends AbstractController
                 $form->get('name')->addError(new FormError($label('This category already exists.')));
             } else {
                 try {
-                    if (null === $category) {
-                        $this->entities->persist(new Category($name));
-                    } else {
-                        $this->entities->lock($category, LockMode::OPTIMISTIC, (int) $form->get('version')->getData());
-                        $category->rename($name);
-                    }
-                    $this->entities->flush();
+                    ($this->save)($category, $name, null === $category ? null : (int) $form->get('version')->getData());
                     $this->addFlash('success', $label('Directory category saved.'));
 
                     return $this->redirectToRoute('admin_directory_categories', $this->list->parameters(), status: Response::HTTP_SEE_OTHER);
-                } catch (OptimisticLockException) {
+                } catch (DirectoryConflict) {
                     $status = Response::HTTP_CONFLICT;
                     $form->addError(new FormError($label('The category changed. Reload before editing it.')));
-                } catch (UniqueConstraintViolationException) {
+                } catch (DuplicateRecord) {
                     $status = Response::HTTP_CONFLICT;
                     $form->get('name')->addError(new FormError($label('This category already exists.')));
                 }

@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace Cms89\Directory\Infrastructure;
 
+use Cms89\Directory\Application\InvitationMailer;
 use Cms89\Directory\Domain\Entry;
+use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
-final readonly class OwnershipInvitationMail
+#[AsAlias(InvitationMailer::class)]
+final readonly class OwnershipInvitationMail implements InvitationMailer
 {
     public function __construct(
         private MailerInterface $mail,
