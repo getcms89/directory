@@ -1,6 +1,6 @@
 {% extends 'admin/plugin_workspace.html.twig' %}
 {% set language = plugin.settings.language %}
-{% block title %}{{ 'Directory'|trans({}, 'directory', language) }} · Plugins{% endblock %}
+{% block title %}{{ 'Directory'|trans({}, 'directory', language) }} · CMS89{% endblock %}
 {% block body %}
     <article class="plugin-workspace" lang="{{ language }}">
         <header class="page-heading">
@@ -30,7 +30,7 @@
                         {% endfor %}
                     </ul>
                 {% else %}
-                    <p class="plugin-placeholder muted">{{ 'No directory entries yet.'|trans({}, 'directory', language) }}</p>
+                    <p class="plugin-placeholder muted">{{ (categoryCount > 0 ? 'No directory entries yet.' : 'No directory entries yet. Add a category first: every entry belongs to one.')|trans({}, 'directory', language) }}</p>
                 {% endif %}
             </section>
             <section class="panel" aria-labelledby="directory-settings">
@@ -39,7 +39,7 @@
                     {{ form_widget(settingsForm) }}
                     <button type="submit" class="button">{{ 'Save settings'|trans({}, 'directory', language) }}</button>
                 {{ form_end(settingsForm) }}
-                {% include 'admin/_plugin_placements.html.twig' with {placements, language: language} only %}
+                {% include 'admin/_plugin_placements.html.twig' with {setup: block_setup('directory.entries'), language} only %}
             </section>
         </div>
     </article>

@@ -44,6 +44,7 @@
 'The directory is disabled.': 'L’annuaire est désactivé.'
 'Entries': 'Fiches'
 'No directory entries yet.': 'Aucune fiche pour le moment.'
+'No directory entries yet. Add a category first: every entry belongs to one.': 'Aucune fiche pour le moment. Ajoutez d’abord une catégorie : chaque fiche en a une.'
 'Public settings': 'Réglages publics'
 'Save settings': 'Enregistrer les réglages'
 'Directory title': 'Titre de l’annuaire'

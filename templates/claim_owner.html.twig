@@ -1,5 +1,5 @@
 {% extends 'public_base.html.twig' %}
-{% block title %}{{ 'Directory ownership invitation'|trans({}, 'directory', language) }}{% endblock %}
+{% block title %}{{ 'Directory ownership invitation'|trans({}, 'directory', language) }} · {{ site_identity().name }}{% endblock %}
 {% block body %}
     <article class="reading directory-entry-editor" lang="{{ language }}">
         <h1>{{ 'Directory ownership invitation'|trans({}, 'directory', language) }}</h1>

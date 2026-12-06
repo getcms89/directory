@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Cms89\Directory\UI\Http;
 
-use App\Content\Contracts\BlockPages;
 use App\Identity\Contracts\ActiveAccounts;
 use App\Identity\Contracts\CurrentIdentity;
 use App\Media\Contracts\MediaLibrary;
@@ -16,7 +15,6 @@ use Cms89\Directory\Application\Catalogue;
 use Cms89\Directory\Application\DeleteEntry;
 use Cms89\Directory\Application\InvalidFormattedDescription;
 use Cms89\Directory\Application\SaveEntry;
-use Cms89\Directory\DirectoryPlugin;
 use Cms89\Directory\Domain\Categories;
 use Cms89\Directory\Domain\DirectoryConflict;
 use Cms89\Directory\Domain\DuplicateRecord;
@@ -56,12 +54,12 @@ final class ManageDirectoryController extends AbstractController
 
     #[Route('/admin/plugins/directory', name: 'admin_directory', alias: 'admin_directory_index', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_ADMIN')]
-    public function admin(Request $request, BlockPages $pages): Response
+    public function admin(Request $request): Response
     {
         $plugin = $this->plugins->get('directory');
         $label = fn (string $key): string => $this->translator->trans($key, domain: 'directory', locale: $plugin->settings['language']);
         $settings = $this->createFormBuilder([...$plugin->settings, 'version' => (string) $plugin->version], ['csrf_token_id' => 'directory_settings', 'translation_domain' => false])
-            ->add('heading', TextType::class, ['label' => $label('Directory title'), 'required' => false, 'empty_data' => '', 'constraints' => [new Assert\Length(max: 120)]])
+            ->add('heading', TextType::class, ['label' => $label('Directory title'), 'attr' => ['placeholder' => $label('Directory')], 'required' => false, 'empty_data' => '', 'constraints' => [new Assert\Length(max: 120)]])
             ->add('language', ChoiceType::class, ['label' => $label('Language'), 'choices' => ['English' => 'en', 'Français' => 'fr']])
             ->add('version', HiddenType::class, ['constraints' => [new Assert\NotBlank(), new Assert\Regex('/\A\d{1,9}\z/')]])
             ->getForm()->handleRequest($request);
@@ -79,7 +77,7 @@ final class ManageDirectoryController extends AbstractController
         }
 
         return $this->render('@Cms89Directory/admin.html.twig', [
-            'plugin' => $plugin, 'plugin_context' => $this->list->parameters(), 'placements' => $pages->placements(DirectoryPlugin::ENTRIES_BLOCK), 'entries' => $this->entries->forAdministration(), 'categoryCount' => count($this->categories->all()), 'settingsForm' => $settings->createView(),
+            'plugin' => $plugin, 'plugin_context' => $this->list->parameters(), 'entries' => $this->entries->forAdministration(), 'categoryCount' => count($this->categories->all()), 'settingsForm' => $settings->createView(),
         ], new Response(status: $settings->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
