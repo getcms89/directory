@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms89\Directory\Migrations;
 
+use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\Migrations\AbstractMigration;
@@ -17,6 +18,9 @@ final class Version20261202090001 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
+        if (!$this->platform instanceof SQLitePlatform) {
+            return; // Other databases get this schema from the baseline migration.
+        }
         $entries = $schema->createTable('plugin_directory_entries');
         $entries->addColumn('slug', Types::STRING, ['length' => 120]);
         $entries->addColumn('navigation_id', Types::STRING, ['length' => 32]);
@@ -52,6 +56,9 @@ final class Version20261202090001 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
+        if (!$this->platform instanceof SQLitePlatform) {
+            return; // Other databases get this schema from the baseline migration.
+        }
         $schema->dropTable('plugin_directory_photos');
         $schema->dropTable('plugin_directory_entries');
     }

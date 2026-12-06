@@ -32,6 +32,9 @@ final class Version20261203090001 extends AbstractMigration
 
     public function up(Schema $schema): void
     {
+        if (!$this->platform instanceof SQLitePlatform) {
+            return; // Other databases get this schema from the baseline migration.
+        }
         $expanded = clone $schema;
         $categories = $expanded->createTable(self::CATEGORIES);
         $categories->addColumn('id', Types::STRING, ['length' => 32]);
@@ -68,6 +71,9 @@ final class Version20261203090001 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
+        if (!$this->platform instanceof SQLitePlatform) {
+            return; // Other databases get this schema from the baseline migration.
+        }
         $expanded = clone $schema;
         $expanded->getTable(self::ENTRIES)->addColumn('category', Types::STRING, ['length' => 100, 'notnull' => false]);
 
