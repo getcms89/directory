@@ -12,8 +12,11 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 final readonly class Catalogue
 {
-    public function __construct(private Entries $entries, private PluginManager $plugins, private TranslatorInterface $translator)
-    {
+    public function __construct(
+        private Entries $entries,
+        private PluginManager $plugins,
+        private TranslatorInterface $translator,
+    ) {
     }
 
     public function locale(): string
@@ -26,8 +29,12 @@ final readonly class Catalogue
         return $this->plugins->settings('directory')['heading'] ?: $this->translator->trans('Directory', domain: 'directory', locale: $this->locale());
     }
 
-    public function renderData(DirectoryQuery $query, string $action, bool $showMap = true, string $categoryId = ''): array
-    {
+    public function renderData(
+        DirectoryQuery $query,
+        string $action,
+        bool $showMap = true,
+        string $categoryId = '',
+    ): array {
         $entries = $this->entries->published($categoryId);
         $categories = array_values(array_unique(array_map(static fn (Entry $entry): string => $entry->category(), $entries)));
         if (class_exists(\Collator::class)) {

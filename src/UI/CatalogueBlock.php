@@ -15,8 +15,11 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 #[AutoconfigureTag('app.document_block_renderer')]
 final readonly class CatalogueBlock implements DynamicBlockRenderer
 {
-    public function __construct(private Catalogue $catalogue, private RequestStack $requests, private UrlGeneratorInterface $urls)
-    {
+    public function __construct(
+        private Catalogue $catalogue,
+        private RequestStack $requests,
+        private UrlGeneratorInterface $urls,
+    ) {
     }
 
     public function name(): string

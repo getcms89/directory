@@ -32,8 +32,10 @@ final readonly class ImportDirectory
     ) {
     }
 
-    public function __invoke(SymfonyStyle $io, #[Argument(description: 'Path to the directory JSON manifest.')] string $file): int
-    {
+    public function __invoke(
+        SymfonyStyle $io,
+        #[Argument(description: 'Path to the directory JSON manifest.')] string $file,
+    ): int {
         try {
             $records = json_decode($this->filesystem->readFile($file), true, flags: \JSON_THROW_ON_ERROR);
             if (!is_array($records) || !array_is_list($records)) {

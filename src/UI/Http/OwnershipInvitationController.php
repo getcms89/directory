@@ -52,8 +52,14 @@ final class OwnershipInvitationController extends AbstractController
 
     #[IsGranted('ROLE_ADMIN')]
     #[Route('/admin/plugins/directory/{slug}/invite-owner', name: 'admin_directory_invite_owner', requirements: ['slug' => PublicDirectoryController::SLUG], methods: ['GET', 'POST'])]
-    public function invite(Request $request, string $slug, Entries $entries, PluginListContext $list, OwnershipInvitationMail $mail, FormFactoryInterface $forms): Response
-    {
+    public function invite(
+        Request $request,
+        string $slug,
+        Entries $entries,
+        PluginListContext $list,
+        OwnershipInvitationMail $mail,
+        FormFactoryInterface $forms,
+    ): Response {
         $entry = $entries->find($slug) ?? throw $this->createNotFoundException();
         $invitation = $this->invitations->forEntry($entry);
         $context = ['slug' => $slug] + $list->parameters();

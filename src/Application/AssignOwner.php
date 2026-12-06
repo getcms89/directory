@@ -14,8 +14,12 @@ use Doctrine\ORM\EntityManagerInterface;
 
 final readonly class AssignOwner
 {
-    public function __construct(private EntityManagerInterface $entities, private ActiveAccounts $accounts, private OwnershipInvitations $invitations, private Entries $entries)
-    {
+    public function __construct(
+        private EntityManagerInterface $entities,
+        private ActiveAccounts $accounts,
+        private OwnershipInvitations $invitations,
+        private Entries $entries,
+    ) {
     }
 
     /** Return the token to deliver, or null when an existing account was linked. */

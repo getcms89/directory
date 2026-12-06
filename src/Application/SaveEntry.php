@@ -18,16 +18,33 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 final readonly class SaveEntry
 {
-    public function __construct(private EntityManagerInterface $entities, private MediaLibrary $media, private Categories $categories, private OwnershipInvitations $invitations, private DescriptionFormatting $formatting, private Entries $entries)
-    {
+    public function __construct(
+        private EntityManagerInterface $entities,
+        private MediaLibrary $media,
+        private Categories $categories,
+        private OwnershipInvitations $invitations,
+        private DescriptionFormatting $formatting,
+        private Entries $entries,
+    ) {
     }
 
     /**
      * @param list<string>                                     $removedPhotos
      * @param array<string, array{alt: string, position: int}> $photoDetails
      */
-    public function __invoke(Entry $entry, EntryData $data, Category $category, ?int $version, ?string $ownerId, ?bool $publish, ?UploadedFile $upload, string $alt, array $removedPhotos, array $photoDetails, bool $clearOwner = false): void
-    {
+    public function __invoke(
+        Entry $entry,
+        EntryData $data,
+        Category $category,
+        ?int $version,
+        ?string $ownerId,
+        ?bool $publish,
+        ?UploadedFile $upload,
+        string $alt,
+        array $removedPhotos,
+        array $photoDetails,
+        bool $clearOwner = false,
+    ): void {
         $this->entities->getConnection()->transactional(function () use ($entry, $data, $category, $version, $ownerId, $publish, $upload, $alt, $removedPhotos, $photoDetails, $clearOwner): void {
             $categories = array_unique([$entry->categoryDefinition()->id(), $category->id()]);
             sort($categories, \SORT_STRING);

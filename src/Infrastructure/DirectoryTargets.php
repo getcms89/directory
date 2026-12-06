@@ -18,8 +18,12 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 #[AutoconfigureTag('app.sitemap_provider')]
 final readonly class DirectoryTargets implements NavigationTargetProvider, SitemapProvider
 {
-    public function __construct(private Entries $directory, private PluginManager $plugins, private Catalogue $catalogue, private UrlGeneratorInterface $urls)
-    {
+    public function __construct(
+        private Entries $directory,
+        private PluginManager $plugins,
+        private Catalogue $catalogue,
+        private UrlGeneratorInterface $urls,
+    ) {
     }
 
     public function type(): string

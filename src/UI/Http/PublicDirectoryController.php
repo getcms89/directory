@@ -22,8 +22,11 @@ final class PublicDirectoryController extends AbstractController
     public const string SLUG = '[a-z0-9]+(?:-[a-z0-9]+)*';
 
     #[Route('/features/directory', name: 'directory_index', methods: ['GET'])]
-    public function index(Catalogue $catalogue, PluginManager $plugins, #[MapQueryString(validationFailedStatusCode: Response::HTTP_BAD_REQUEST)] DirectoryQuery $query = new DirectoryQuery()): Response
-    {
+    public function index(
+        Catalogue $catalogue,
+        PluginManager $plugins,
+        #[MapQueryString(validationFailedStatusCode: Response::HTTP_BAD_REQUEST)] DirectoryQuery $query = new DirectoryQuery(),
+    ): Response {
         if (!$plugins->isEnabled('directory')) {
             throw $this->createNotFoundException();
         }
@@ -33,8 +36,15 @@ final class PublicDirectoryController extends AbstractController
 
     #[Route('/directory/{slug}', name: 'directory_entry', requirements: ['slug' => self::SLUG], methods: ['GET'])]
     #[Route('/{pageSlug}/entries/{slug}', name: 'directory_page_entry', requirements: ['pageSlug' => BlockPage::SLUG, 'slug' => self::SLUG], methods: ['GET'])]
-    public function entry(string $slug, Entries $entries, PluginManager $plugins, CurrentIdentity $identity, Catalogue $catalogue, BlockPages $pages, ?string $pageSlug = null): Response
-    {
+    public function entry(
+        string $slug,
+        Entries $entries,
+        PluginManager $plugins,
+        CurrentIdentity $identity,
+        Catalogue $catalogue,
+        BlockPages $pages,
+        ?string $pageSlug = null,
+    ): Response {
         if (!$plugins->isEnabled('directory')) {
             throw $this->createNotFoundException();
         }
