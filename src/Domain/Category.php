@@ -5,25 +5,15 @@ declare(strict_types=1);
 namespace Cms89\Directory\Domain;
 
 use App\Shared\Error\UserFacingError;
-use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
-#[ORM\Table(name: 'plugin_directory_categories')]
-#[ORM\UniqueConstraint(name: 'directory_category_name', columns: ['name_key'])]
 class Category
 {
-    #[ORM\Id]
-    #[ORM\Column(length: 32)]
     private readonly string $id;
 
-    #[ORM\Column(length: 100)]
     private string $name;
 
-    #[ORM\Column(length: 64)]
     private string $nameKey;
 
-    #[ORM\Version]
-    #[ORM\Column(type: 'integer')]
     private int $version = 1;
 
     public function __construct(string $name)

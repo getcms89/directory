@@ -5,31 +5,17 @@ declare(strict_types=1);
 namespace Cms89\Directory\Domain;
 
 use App\Shared\Error\UserFacingError;
-use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
-#[ORM\Table(name: 'plugin_directory_photos')]
-#[ORM\Index(name: 'directory_photo_asset', columns: ['asset_id'])]
-#[ORM\Index(name: 'directory_photo_entry', columns: ['entry_slug'])]
 class Photo
 {
-    #[ORM\Id]
-    #[ORM\Column(length: 32)]
     private readonly string $id;
 
     public function __construct(
-        #[ORM\ManyToOne(targetEntity: Entry::class, inversedBy: 'photos')]
-        #[ORM\JoinColumn(name: 'entry_slug', referencedColumnName: 'slug', nullable: false, onDelete: 'CASCADE')]
         private readonly Entry $entry,
-        #[ORM\Column(length: 69)]
         private readonly string $assetId,
-        #[ORM\Column(length: 255)]
         private string $alt,
-        #[ORM\Column]
         private int $position,
-        #[ORM\Column(length: 180)]
         private readonly string $credit = '',
-        #[ORM\Column(length: 2048, nullable: true)]
         private readonly ?string $creditUrl = null,
     ) {
         if (!preg_match('/\A[a-f0-9]{64}\.(?:jpg|png|webp)\z/', $assetId) || mb_strlen($alt) > 255 || mb_strlen($credit) > 180

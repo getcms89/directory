@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="Cms89\Directory\Domain\Category" table="plugin_directory_categories">
+        <unique-constraints>
+            <unique-constraint name="directory_category_name" columns="name_key"/>
+        </unique-constraints>
+        <id name="id" type="string" length="32"/>
+        <field name="name" type="string" length="100"/>
+        <field name="nameKey" type="string" length="64"/>
+        <field name="version" type="integer" version="true"/>
+    </entity>
+</doctrine-mapping>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="Cms89\Directory\Domain\Entry" table="plugin_directory_entries">
+        <indexes>
+            <index name="directory_published_name" columns="published,name"/>
+            <index name="directory_owner" columns="owner_id"/>
+            <index name="directory_category_entries" columns="category_id"/>
+        </indexes>
+        <unique-constraints>
+            <unique-constraint name="directory_navigation_id" columns="navigation_id"/>
+        </unique-constraints>
+        <id name="slug" type="string" length="120"/>
+        <field name="version" type="integer" version="true"/>
+        <field name="updatedAt" type="datetime_immutable"/>
+        <field name="navigationId" type="string" length="32"/>
+        <field name="name" type="string" length="160"/>
+        <field name="address" type="string" length="255"/>
+        <field name="description" type="text"/>
+        <field name="links" type="json"/>
+        <field name="latitude" type="float" nullable="true"/>
+        <field name="longitude" type="float" nullable="true"/>
+        <field name="ownerId" type="string" length="32" nullable="true"/>
+        <field name="published" type="boolean"/>
+        <many-to-one field="category" target-entity="Cms89\Directory\Domain\Category">
+            <join-column nullable="false"/>
+        </many-to-one>
+        <one-to-many field="photos" target-entity="Cms89\Directory\Domain\Photo" mapped-by="entry" orphan-removal="true">
+            <cascade>
+                <cascade-persist/>
+            </cascade>
+            <order-by>
+                <order-by-field name="position" direction="ASC"/>
+                <order-by-field name="id" direction="ASC"/>
+            </order-by>
+        </one-to-many>
+    </entity>
+</doctrine-mapping>

@@ -7,63 +7,38 @@ namespace Cms89\Directory\Domain;
 use App\Shared\Error\UserFacingError;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use Doctrine\ORM\Mapping as ORM;
 
-#[ORM\Entity]
-#[ORM\Table(name: 'plugin_directory_entries')]
-#[ORM\Index(name: 'directory_published_name', columns: ['published', 'name'])]
-#[ORM\Index(name: 'directory_owner', columns: ['owner_id'])]
-#[ORM\Index(name: 'directory_category_entries', columns: ['category_id'])]
-#[ORM\UniqueConstraint(name: 'directory_navigation_id', columns: ['navigation_id'])]
 class Entry
 {
-    #[ORM\Version]
-    #[ORM\Column(type: 'integer')]
     private int $version = 1;
 
-    #[ORM\Column]
     private \DateTimeImmutable $updatedAt;
 
-    #[ORM\Column(length: 32)]
     private readonly string $navigationId;
 
-    #[ORM\Column(length: 160)]
     private string $name;
 
-    #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false)]
     private Category $category;
 
-    #[ORM\Column(length: 255)]
     private string $address;
 
-    #[ORM\Column(type: 'text')]
     private string $description;
 
     /** @var array<string, ?string> */
-    #[ORM\Column]
     private array $links;
 
-    #[ORM\Column(nullable: true)]
     private ?float $latitude;
 
-    #[ORM\Column(nullable: true)]
     private ?float $longitude;
 
     /** @var Collection<int, Photo> */
-    #[ORM\OneToMany(targetEntity: Photo::class, mappedBy: 'entry', cascade: ['persist'], orphanRemoval: true)]
-    #[ORM\OrderBy(['position' => 'ASC', 'id' => 'ASC'])]
     private Collection $photos;
 
-    #[ORM\Column(length: 32, nullable: true)]
     private ?string $ownerId = null;
 
-    #[ORM\Column]
     private bool $published = false;
 
     public function __construct(
-        #[ORM\Id]
-        #[ORM\Column(length: 120)]
         private readonly string $slug,
         EntryData $data,
         Category $category,

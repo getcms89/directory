@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="Cms89\Directory\Domain\OwnershipInvitation" table="plugin_directory_ownership_invitations">
+        <unique-constraints>
+            <unique-constraint name="directory_invitation_token" columns="token_hash"/>
+        </unique-constraints>
+        <id name="entry" association-key="true"/>
+        <field name="email" type="string" length="254"/>
+        <field name="tokenHash" type="string" length="64"/>
+        <field name="expiresAt" type="datetime_immutable"/>
+        <one-to-one field="entry" target-entity="Cms89\Directory\Domain\Entry">
+            <join-column name="entry_slug" referenced-column-name="slug" nullable="false" on-delete="CASCADE"/>
+        </one-to-one>
+    </entity>
+</doctrine-mapping>

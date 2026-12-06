@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="Cms89\Directory\Domain\Photo" table="plugin_directory_photos">
+        <indexes>
+            <index name="directory_photo_asset" columns="asset_id"/>
+            <index name="directory_photo_entry" columns="entry_slug"/>
+        </indexes>
+        <id name="id" type="string" length="32"/>
+        <field name="assetId" type="string" length="69"/>
+        <field name="alt" type="string" length="255"/>
+        <field name="position" type="integer"/>
+        <field name="credit" type="string" length="180"/>
+        <field name="creditUrl" type="string" length="2048" nullable="true"/>
+        <many-to-one field="entry" target-entity="Cms89\Directory\Domain\Entry" inversed-by="photos">
+            <join-column name="entry_slug" referenced-column-name="slug" nullable="false" on-delete="CASCADE"/>
+        </many-to-one>
+    </entity>
+</doctrine-mapping>
