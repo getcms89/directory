@@ -1,0 +1,46 @@
+{% extends 'admin/plugin_workspace.html.twig' %}
+{% set language = plugin.settings.language %}
+{% block title %}{{ 'Directory'|trans({}, 'directory', language) }} · Plugins{% endblock %}
+{% block body %}
+    <article class="plugin-workspace" lang="{{ language }}">
+        <header class="page-heading">
+            <div><h1>{{ 'Directory'|trans({}, 'directory', language) }}</h1><p class="muted">{{ 'Assign an entry to a verified account to let its owner manage it.'|trans({}, 'directory', language) }}</p></div>
+            <div class="plugin-actions">
+                {% if categoryCount > 0 %}<a class="button button-secondary" href="{{ path('admin_directory_categories', plugin_context) }}">{{ 'Manage categories'|trans({}, 'directory', language) }}</a>{% endif %}
+                <a class="button" href="{{ path(categoryCount > 0 ? 'admin_directory_new' : 'admin_directory_categories', plugin_context) }}">{{ (categoryCount > 0 ? 'Add an entry' : 'Add a category')|trans({}, 'directory', language) }}</a>
+            </div>
+        </header>
+        {% if not plugin.enabled %}<p class="notice" role="status">{{ 'The directory is disabled.'|trans({}, 'directory', language) }}</p>{% endif %}
+        <div class="plugin-workspace-grid">
+            <section class="panel" aria-labelledby="directory-entries">
+                <header class="plugin-panel-heading">
+                    <h2 id="directory-entries">{{ 'Entries'|trans({}, 'directory', language) }}</h2>
+                    <span class="status-badge">{{ (entries|length == 1 ? '%count% entry' : '%count% entries')|trans({'%count%': entries|length}, 'directory', language) }}</span>
+                </header>
+                {% if entries %}
+                    <ul class="plugin-records">
+                        {% for entry in entries %}
+                            <li>
+                                <a class="plugin-record-title" href="{{ path('admin_directory_edit', {slug: entry.slug}|merge(plugin_context)) }}">{{ entry.name }}</a>
+                                <div class="plugin-record-meta">
+                                    <span class="muted">{{ entry.category }}</span>
+                                    <span class="status-badge">{{ (entry.published ? 'Published' : 'Draft')|trans({}, 'directory', language) }}</span>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="plugin-placeholder muted">{{ 'No directory entries yet.'|trans({}, 'directory', language) }}</p>
+                {% endif %}
+            </section>
+            <section class="panel" aria-labelledby="directory-settings">
+                <h2 id="directory-settings">{{ 'Public settings'|trans({}, 'directory', language) }}</h2>
+                {{ form_start(settingsForm) }}
+                    {{ form_widget(settingsForm) }}
+                    <button type="submit" class="button">{{ 'Save settings'|trans({}, 'directory', language) }}</button>
+                {{ form_end(settingsForm) }}
+                {% include 'admin/_plugin_placements.html.twig' with {placements, language: language} only %}
+            </section>
+        </div>
+    </article>
+{% endblock %}

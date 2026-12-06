@@ -1,0 +1,26 @@
+{
+    "name": "cms89/directory",
+    "description": "A searchable, mapped and owner-managed directory for CMS89.",
+    "version": "1.4.1",
+    "type": "symfony-bundle",
+    "license": "proprietary",
+    "require": {
+        "cms89/plugin-api": "^1.5",
+        "doctrine/doctrine-bundle": "^3.3",
+        "doctrine/doctrine-migrations-bundle": "^4.0",
+        "doctrine/orm": "^3.7",
+        "php": ">=8.4",
+        "symfony/form": "^8.1",
+        "symfony/framework-bundle": "^8.1",
+        "symfony/mailer": "^8.1",
+        "symfony/rate-limiter": "^8.1",
+        "symfony/security-bundle": "^8.1",
+        "symfony/twig-bundle": "^8.1",
+        "symfony/validator": "^8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Cms89\\Directory\\": "src/"
+        }
+    }
+}

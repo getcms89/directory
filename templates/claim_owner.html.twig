@@ -1,0 +1,26 @@
+{% extends 'public_base.html.twig' %}
+{% block title %}{{ 'Directory ownership invitation'|trans({}, 'directory', language) }}{% endblock %}
+{% block body %}
+    <article class="reading directory-entry-editor" lang="{{ language }}">
+        <h1>{{ 'Directory ownership invitation'|trans({}, 'directory', language) }}</h1>
+        {% if mode is not defined %}
+            <p>{{ 'This ownership invitation is invalid or expired.'|trans({}, 'directory', language) }}</p>
+        {% elseif mode == 'verify' %}
+            <p>{{ 'Check your email to verify your account, then sign in to accept the invitation.'|trans({}, 'directory', language) }}</p>
+        {% elseif mode == 'mismatch' %}
+            <p>{{ 'Sign out and sign in with the address that received this invitation.'|trans({}, 'directory', language) }}</p>
+        {% else %}
+            {% if mode == 'claim' %}<p>{{ 'Manage %entry% in the directory.'|trans({'%entry%': invitation.entry.name}, 'directory', language) }}</p>{% endif %}
+            {% if mode in ['register', 'login'] %}
+                <p><a class="button button-secondary" href="{{ path('app_login', {_target_path: returnPath}) }}">{{ 'Sign in with the invited address'|trans({}, 'directory', language) }}</a></p>
+            {% endif %}
+            {% if invitationForm %}
+                {% if mode == 'register' %}<h2>{{ 'Create an account for the invited address'|trans({}, 'directory', language) }}</h2>{% endif %}
+                {{ form_start(invitationForm) }}
+                    {{ form_widget(invitationForm) }}
+                    <button class="button" type="submit">{{ (mode == 'register' ? 'Create account' : 'Accept invitation')|trans({}, 'directory', language) }}</button>
+                {{ form_end(invitationForm) }}
+            {% endif %}
+        {% endif %}
+    </article>
+{% endblock %}

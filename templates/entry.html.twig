@@ -1,0 +1,114 @@
+{% extends 'public_base.html.twig' %}
+{% import 'document.html.twig' as rich %}
+{% import '_seo.html.twig' as search %}
+{% if ownerPreview|default(false) %}
+    {% set breadcrumb_parents = [
+        {label: 'My account'|trans({}, 'directory', language), url: path('member_account')},
+        {label: 'My directory entries'|trans({}, 'directory', language), url: path('directory_mine')}
+    ] %}
+    {% set breadcrumb_label = 'Preview entry'|trans({}, 'directory', language) %}
+{% else %}
+    {% set breadcrumb_parents = [{label: directoryLabel, url: directoryUrl}] %}
+    {% set breadcrumb_label = entry.name %}
+{% endif %}
+{% block title %}{{ entry.name }} · {{ site_identity().name }}{% endblock %}
+{% block page_meta %}
+    {% if canonical is defined %}
+        {{ search.meta({noIndex: noIndex}, entry.name, entry.description|slice(0, 200), canonical) }}
+    {% endif %}
+{% endblock %}
+{% block body %}
+    {% set links = entry.links %}
+    {% set location = entry.latitude is not null %}
+    {% set back %}{% if ownerPreview|default(false) %}<a class="directory-profile-back" href="{{ path(is_granted('ROLE_ADMIN') ? 'admin_directory_edit' : 'directory_edit', {slug: entry.slug}) }}">{{ 'Back to editing'|trans({}, 'directory', language) }}</a>{% else %}<a class="directory-profile-back" href="{{ directoryUrl|default(path('directory_index')) }}">{{ 'Back to directory'|trans({}, 'directory', language) }}</a>{% endif %}{% endset %}
+    {% set heading %}
+        <header class="directory-profile-heading">
+            {% if ownerPreview|default(false) %}<p class="notice">{{ 'Private preview'|trans({}, 'directory', language) }}</p>{% endif %}
+            <p class="directory-profile-category">{{ entry.category }}</p>
+            <h1>{{ entry.name }}</h1>
+            <p class="directory-profile-address">{{ entry.address }}</p>
+            {% if links.website or entry.telephoneHref or location %}
+                <div class="directory-profile-actions">
+                    {% if links.website %}<a class="button" href="{{ links.website }}">{{ 'Website'|trans({}, 'directory', language) }}</a>{% endif %}
+                    {% if entry.telephoneHref %}<a class="button button-secondary" href="{{ entry.telephoneHref }}">{{ 'Call'|trans({}, 'directory', language) }}</a>{% endif %}
+                    {% if location %}
+                        <a class="button button-secondary" href="https://www.openstreetmap.org/?{{ {mlat: entry.latitude, mlon: entry.longitude}|url_encode }}#map=18/{{ entry.latitude }}/{{ entry.longitude }}"
+                           {% if hasDirectoryMap ?? true %}data-directory-map-url="{{ directoryUrl is defined ? directoryUrl ~ '?entry=' ~ entry.slug|url_encode ~ '#carte' : path('directory_index', {entry: entry.slug, _fragment: 'carte'}) }}"{% endif %}>{{ 'Show on map'|trans({}, 'directory', language) }}</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </header>
+    {% endset %}
+    {% set gallery %}
+        {% if entry.photos %}
+            <div class="directory-photos directory-profile-photos">
+                {% for photo in entry.photos %}
+                    <figure>
+                        {% set imageUrl = ownerPreview|default(false) ? path('directory_private_photo', {slug: entry.slug, id: photo.id}) : path('content_image', {id: photo.assetId}) %}
+                        <a href="{{ imageUrl }}" aria-label="{{ 'View photo'|trans({}, 'directory', language) }}">
+                            <img src="{{ imageUrl }}"
+                                 {% if not ownerPreview|default(false) %}
+                                     srcset="{{ path('media_image_variant', {id: photo.assetId, width: 640}) }} 640w, {{ path('media_image_variant', {id: photo.assetId, width: 1280}) }} 1280w"
+                                     sizes="{{ loop.first ? '(max-width: 760px) 100vw, 55vw' : '(max-width: 760px) 33vw, 18vw' }}"
+                                 {% endif %}
+                                 {% if not loop.first %} loading="lazy"{% endif %} decoding="async" alt="{{ photo.alt }}">
+                        </a>
+                        {% if photo.credit %}<figcaption>{% if photo.creditUrl %}<a href="{{ photo.creditUrl }}">{{ photo.credit }}</a>{% else %}{{ photo.credit }}{% endif %}</figcaption>{% endif %}
+                    </figure>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endset %}
+    {% set description %}
+        <section class="directory-profile-description">
+            <h2>{{ 'About this place'|trans({}, 'directory', language) }}</h2>
+            {% if entry.descriptionDocument %}
+                <div class="directory-entry-description rich-document">{{ rich.node(entry.descriptionDocument) }}</div>
+            {% else %}
+                <p class="directory-entry-description">{{ entry.description }}</p>
+            {% endif %}
+        </section>
+    {% endset %}
+    {% set practical %}
+        <aside class="directory-profile-facts" aria-labelledby="directory-practical-title">
+            <h2 id="directory-practical-title">{{ 'Practical information'|trans({}, 'directory', language) }}</h2>
+            <dl>
+                <dt>{{ 'Address'|trans({}, 'directory', language) }}</dt><dd>{{ entry.address }}</dd>
+                {% if entry.hours %}<dt>{{ 'Opening hours'|trans({}, 'directory', language) }}</dt><dd class="directory-hours">{{ entry.hours }}</dd>{% endif %}
+                {% if entry.phone and entry.telephoneHref %}
+                    <dt>{{ 'Phone'|trans({}, 'directory', language) }}</dt><dd><a href="{{ entry.telephoneHref }}">{{ entry.phone }}</a></dd>
+                {% endif %}
+            </dl>
+            {% if links.instagram or links.facebook or links.source %}
+                <ul class="directory-links">
+                    {% for name, label in {instagram: 'Instagram', facebook: 'Facebook', source: 'Source'} %}
+                        {% if links[name] %}<li><a href="{{ links[name] }}">{{ label|trans({}, 'directory', language) }}</a></li>{% endif %}
+                    {% endfor %}
+                </ul>
+            {% endif %}
+            {% if not ownerPreview|default(false) and (owner or is_granted('ROLE_ADMIN')) %}
+                <a class="button button-secondary" href="{{ path(is_granted('ROLE_ADMIN') ? 'admin_directory_edit' : 'directory_edit', {slug: entry.slug}) }}">{{ 'Edit this entry'|trans({}, 'directory', language) }}</a>
+            {% endif %}
+        </aside>
+    {% endset %}
+    {% set fallback %}
+        <section class="directory-profile" data-layout="{{ detailLayout }}" lang="{{ language }}">
+            {{ back }}
+            <div class="directory-entry">
+                <div class="directory-profile-hero{{ entry.photos ? ' directory-profile-hero--illustrated' : '' }}">{{ heading }}{{ gallery }}</div>
+                <div class="directory-profile-body">{{ description }}{{ practical }}</div>
+            </div>
+        </section>
+    {% endset %}
+    {% set content %}
+        {{ theme_render('record', {
+            record: {kind: 'directory-entry', layout: detailLayout, hasPhotos: entry.photos is not empty, language: language}
+        }, {backLink: back, heading: heading, gallery: gallery, description: description, practical: practical, content: fallback}, fallback) }}
+        {% if location %}<script type="module" src="{{ app.request.basePath }}/bundles/cms89directory/directory.js?v=3"></script>{% endif %}
+    {% endset %}
+    {% set pageFallback %}<article class="reading">{{ content }}</article>{% endset %}
+    {{ theme_render('page', {
+        page: {title: entry.name, slug: 'directory-entry', showTitle: false, showDate: false, isHomepage: false, publishedAt: '', publishedDate: ''},
+        urls: {home: path('app_home')}
+    }, {backLink: '', header: '', content: content}, pageFallback) }}
+{% endblock %}

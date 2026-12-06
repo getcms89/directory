@@ -1,0 +1,98 @@
+{% extends administrator ? 'admin/plugin_workspace.html.twig' : 'public_base.html.twig' %}
+{% if not administrator %}{% set breadcrumb_parents = [{label: 'My account'|trans({}, 'directory', language), url: path('member_account')}, {label: 'My directory entries'|trans({}, 'directory', language), url: path('directory_mine')}] %}{% endif %}
+{% block title %}{{ (entry ? 'Edit directory entry' : 'Add an entry')|trans({}, 'directory', language) }}{% endblock %}
+{% block body %}
+    <article class="{{ administrator ? 'plugin-workspace' : 'reading' }} directory-entry-editor" lang="{{ language }}">
+        <header class="page-heading">
+            <div>
+                <h1>{{ (entry ? 'Edit directory entry' : 'Add an entry')|trans({}, 'directory', language) }}</h1>
+                {% if entry %}<p>{{ entry.name }} · {{ (entry.published ? 'Published' : 'Draft')|trans({}, 'directory', language) }}</p>{% endif %}
+            </div>
+            <div class="directory-editor-actions">
+                <a class="button button-secondary" href="{{ path(administrator ? 'admin_directory' : 'directory_mine', plugin_context) }}">{{ 'Back to entries'|trans({}, 'directory', language) }}</a>
+                {% if entry and not administrator %}
+                    <a class="button button-secondary" href="{{ path('directory_preview', {slug: entry.slug}) }}">{{ 'Preview entry'|trans({}, 'directory', language) }}</a>
+                    {% if entry.published %}<a class="button button-secondary" href="{{ path('directory_entry', {slug: entry.slug}) }}">{{ 'View public entry'|trans({}, 'directory', language) }}</a>{% endif %}
+                {% endif %}
+            </div>
+        </header>
+        {% if administrator and not has_categories %}
+            <p>{{ 'Create a category before adding the first entry.'|trans({}, 'directory', language) }}</p>
+            <a class="button" href="{{ path('admin_directory_categories', plugin_context) }}">{{ 'Add a category'|trans({}, 'directory', language) }}</a>
+        {% else %}
+        {{ form_start(entryForm) }}
+            {{ form_errors(entryForm) }}
+            <div class="directory-editor-grid">
+                <section class="panel plugin-form-panel">
+                    <h2>{{ 'Description'|trans({}, 'directory', language) }}</h2>
+                    {% for field in ['slug', 'name', 'category', 'address'] %}
+                        {% if attribute(entryForm, field) is defined %}{{ form_row(attribute(entryForm, field)) }}{% endif %}
+                    {% endfor %}
+                    {% set descriptionNeedsCorrection = not entryForm.description.vars.valid or not entryForm.descriptionDocument.vars.valid %}
+                    <div class="directory-description-editor" data-directory-description-editor
+                        data-description-invalid="{{ descriptionNeedsCorrection ? 'true' : 'false' }}"
+                        data-link-question="{{ 'Enter an HTTP or HTTPS address.'|trans({}, 'directory', language) }}"
+                        data-link-selection="{{ 'Select text before adding a link.'|trans({}, 'directory', language) }}">
+                        <div data-description-fallback>{{ form_row(entryForm.description) }}</div>
+                        {{ form_errors(entryForm.descriptionDocument) }}
+                        {{ form_widget(entryForm.descriptionDocument, {attr: descriptionNeedsCorrection ? {disabled: 'disabled'} : {}}) }}
+                        <div data-description-controls hidden>
+                            <span id="directory-description-label">{{ 'Description'|trans({}, 'directory', language) }}</span>
+                            <div class="directory-description-toolbar" role="group" aria-label="{{ 'Description formatting'|trans({}, 'directory', language) }}">
+                                <button class="button button-secondary" type="button" data-description-command="bold" aria-label="{{ 'Bold'|trans({}, 'directory', language) }}"><strong>B</strong></button>
+                                <button class="button button-secondary" type="button" data-description-command="italic" aria-label="{{ 'Italic'|trans({}, 'directory', language) }}"><em>I</em></button>
+                                <button class="button button-secondary" type="button" data-description-command="insertUnorderedList">{{ 'Bullet list'|trans({}, 'directory', language) }}</button>
+                                <button class="button button-secondary" type="button" data-description-command="createLink">{{ 'Add link'|trans({}, 'directory', language) }}</button>
+                            </div>
+                            <div data-description-content contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="directory-description-label"></div>
+                            <p data-description-feedback role="status" hidden></p>
+                        </div>
+                    </div>
+                </section>
+                <section class="panel plugin-form-panel">
+                    <h2>{{ 'Contact and opening hours'|trans({}, 'directory', language) }}</h2>
+                    {% for field in ['phone', 'hours', 'website', 'instagram', 'facebook'] %}
+                        {{ form_row(attribute(entryForm, field)) }}
+                    {% endfor %}
+                    <div class="directory-editor-coordinates">{{ form_row(entryForm.latitude) }}{{ form_row(entryForm.longitude) }}</div>
+                </section>
+                <section class="panel plugin-form-panel">
+                    <h2>{{ 'Photos'|trans({}, 'directory', language) }}</h2>
+                    {% if entry and entry.photos %}
+                        <div class="directory-editor-photos">
+                            {% for photo in entry.photos %}
+                                <div>
+                                    <img src="{{ path('directory_private_photo', {slug: entry.slug, id: photo.id}) }}" alt="{{ photo.alt }}" loading="lazy">
+                                    {{ form_row(attribute(entryForm, 'photo_alt_' ~ photo.id)) }}
+                                    {{ form_row(attribute(entryForm, 'photo_position_' ~ photo.id)) }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {{ form_row(entryForm.removePhotos) }}
+                    {% endif %}
+                    {{ form_row(entryForm.photo) }}
+                    {{ form_row(entryForm.photoAlt) }}
+                </section>
+                {% if administrator %}
+                    <section class="panel plugin-form-panel">
+                        <h2>{{ 'Ownership and publication'|trans({}, 'directory', language) }}</h2>
+                        {{ form_row(entryForm.ownerEmail) }}
+                        {{ form_row(entryForm.clearOwner) }}
+                        {{ form_row(entryForm.published) }}
+                        {% if entry %}
+                            <a class="button button-secondary" href="{{ path('admin_directory_invite_owner', {slug: entry.slug}|merge(plugin_context)) }}">{{ (has_invitation ? 'Manage ownership invitation' : 'Invite an owner')|trans({}, 'directory', language) }}</a>
+                        {% endif %}
+                    </section>
+                {% endif %}
+            </div>
+            <div class="directory-editor-actions">
+                <button type="submit" class="button">{{ 'Save entry'|trans({}, 'directory', language) }}</button>
+                {% if administrator and entry %}
+                    <a class="button button-secondary danger-text" href="{{ path('admin_directory_delete', {slug: entry.slug}|merge(plugin_context)) }}">{{ 'Delete entry'|trans({}, 'directory', language) }}</a>
+                {% endif %}
+            </div>
+        {{ form_end(entryForm) }}
+        <script type="module" src="{{ app.request.basePath }}/bundles/cms89directory/description-editor.js?v=1"></script>
+        {% endif %}
+    </article>
+{% endblock %}

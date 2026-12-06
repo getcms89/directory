@@ -1,0 +1,18 @@
+{% extends 'admin/plugin_workspace.html.twig' %}
+{% block title %}{{ 'Delete directory entry'|trans({}, 'directory', language) }}{% endblock %}
+{% block body %}
+    <article class="plugin-workspace" lang="{{ language }}">
+        <header class="page-heading">
+            <h1>{{ 'Delete directory entry'|trans({}, 'directory', language) }}</h1>
+        </header>
+        <section class="panel plugin-form-panel">
+            <h2>{{ entry.name }}</h2>
+            <p>{{ 'Deleting this entry removes it from the directory and from its owner’s account. Its photos remain in the media library.'|trans({}, 'directory', language) }}</p>
+            {{ form_start(deleteForm) }}
+                {{ form_widget(deleteForm) }}
+                <button class="button danger-text" type="submit">{{ 'Delete entry'|trans({}, 'directory', language) }}</button>
+                <a class="button button-secondary" href="{{ path('admin_directory_edit', {slug: entry.slug}|merge(plugin_context)) }}">{{ 'Cancel'|trans({}, 'directory', language) }}</a>
+            {{ form_end(deleteForm) }}
+        </section>
+    </article>
+{% endblock %}

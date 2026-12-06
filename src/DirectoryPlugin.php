@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Cms89\Directory;
+
+use App\Plugins\Contracts\PluginDefinition;
+use App\Plugins\Contracts\PluginProvider;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+
+#[AutoconfigureTag('cms89.plugin')]
+final readonly class DirectoryPlugin implements PluginProvider
+{
+    public function definition(): PluginDefinition
+    {
+        return new PluginDefinition(
+            id: 'directory',
+            name: 'Directory',
+            version: '1.4.1',
+            description: 'A searchable directory with categories, an interactive map and owner-managed entries.',
+            settingsRoute: 'admin_directory',
+            stylesheets: ['bundles/cms89directory/directory.css'],
+        );
+    }
+
+    public function normalizeSettings(array $settings): array
+    {
+        if ([] !== array_diff_key($settings, ['heading' => true, 'language' => true])) {
+            throw new \DomainException('Choose valid directory settings.');
+        }
+        $heading = $settings['heading'] ?? '';
+        $language = $settings['language'] ?? 'en';
+        if (!is_string($heading) || mb_strlen($heading) > 120 || preg_match('/[\x00-\x1f\x7f]/u', $heading)
+            || !in_array($language, ['en', 'fr'], true)) {
+            throw new \DomainException('Choose a directory title of at most 120 characters and a supported language.');
+        }
+
+        return ['heading' => trim($heading), 'language' => $language];
+    }
+}

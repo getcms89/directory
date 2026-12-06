@@ -1,0 +1,11 @@
+{% extends 'public_base.html.twig' %}
+{% block title %}{{ heading }} · {{ site_identity().name }}{% endblock %}
+{% block body %}
+    {% set header %}<header class="article-header"><h1>{{ heading }}</h1></header>{% endset %}
+    {% set content %}{% include '@Cms89Directory/catalogue.html.twig' %}{% endset %}
+    {% set fallback %}<article class="reading directory-index">{{ header }}{{ content }}</article>{% endset %}
+    {{ theme_render('page', {
+        page: {title: heading, slug: 'directory', showTitle: true, showDate: false, isHomepage: false, publishedAt: '', publishedDate: ''},
+        urls: {home: path('app_home')}
+    }, {backLink: '', header: header, content: content}, fallback) }}
+{% endblock %}

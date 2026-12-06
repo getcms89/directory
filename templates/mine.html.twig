@@ -1,0 +1,23 @@
+{% extends 'public_base.html.twig' %}
+{% set breadcrumb_parents = [{label: 'My account'|trans({}, 'directory', language), url: path('member_account')}] %}
+{% block title %}{{ 'My directory entries'|trans({}, 'directory', language) }}{% endblock %}
+{% block body %}
+    <article class="reading directory-account" lang="{{ language }}">
+        <h1>{{ 'My directory entries'|trans({}, 'directory', language) }}</h1>
+        {% if entries %}
+            <ul class="directory-account-records">
+                {% for entry in entries %}
+                    <li>
+                        <div>
+                            <a href="{{ path('directory_edit', {slug: entry.slug}) }}">{{ entry.name }}</a>
+                            <p>{{ entry.address }}</p>
+                        </div>
+                        <span class="directory-account-status">{{ (entry.published ? 'Published' : 'Draft')|trans({}, 'directory', language) }}</span>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>{{ 'You do not manage any entries yet.'|trans({}, 'directory', language) }}</p>
+        {% endif %}
+    </article>
+{% endblock %}

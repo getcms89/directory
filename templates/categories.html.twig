@@ -1,0 +1,39 @@
+{% extends 'admin/plugin_workspace.html.twig' %}
+{% block title %}{{ 'Directory categories'|trans({}, 'directory', language) }}{% endblock %}
+{% block body %}
+    <article class="plugin-workspace" lang="{{ language }}">
+        <header class="page-heading">
+            <h1>{{ 'Directory categories'|trans({}, 'directory', language) }}</h1>
+            <a class="button button-secondary" href="{{ path('admin_directory', plugin_context) }}">{{ 'Back to entries'|trans({}, 'directory', language) }}</a>
+        </header>
+        <div class="plugin-workspace-grid">
+            <section class="panel" aria-labelledby="directory-category-list">
+                <h2 id="directory-category-list">{{ 'Categories'|trans({}, 'directory', language) }}</h2>
+                {% if categories %}
+                    <ul class="plugin-records">
+                        {% for item in categories %}
+                            <li>
+                                <a class="plugin-record-title" href="{{ path('admin_directory_category_edit', {id: item.id}|merge(plugin_context)) }}"{% if category and category.id == item.id %} aria-current="page"{% endif %}>{{ item.name }}</a>
+                                {% set count = entryCounts[item.id]|default(0) %}
+                                <div class="plugin-record-meta">
+                                    <span class="status-badge">{{ (count == 1 ? '%count% entry' : '%count% entries')|trans({'%count%': count}, 'directory', language) }}</span>
+                                    <a class="button button-secondary danger-text" href="{{ path('admin_directory_category_delete', {id: item.id}|merge(plugin_context)) }}" aria-label="{{ 'Delete category %name%'|trans({'%name%': item.name}, 'directory', language) }}">{{ 'Delete'|trans({}, 'directory', language) }}</a>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="plugin-placeholder muted">{{ 'No categories yet.'|trans({}, 'directory', language) }}</p>
+                {% endif %}
+            </section>
+            <section class="panel plugin-form-panel" aria-labelledby="directory-category-form">
+                <h2 id="directory-category-form">{{ (category ? 'Rename category' : 'Add a category')|trans({}, 'directory', language) }}</h2>
+                {{ form_start(categoryForm) }}
+                    {{ form_widget(categoryForm) }}
+                    <button class="button" type="submit">{{ 'Save category'|trans({}, 'directory', language) }}</button>
+                    {% if category %}<a class="button button-secondary" href="{{ path('admin_directory_categories', plugin_context) }}">{{ 'Cancel'|trans({}, 'directory', language) }}</a>{% endif %}
+                {{ form_end(categoryForm) }}
+            </section>
+        </div>
+    </article>
+{% endblock %}

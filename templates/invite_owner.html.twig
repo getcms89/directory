@@ -1,0 +1,24 @@
+{% extends 'admin/plugin_workspace.html.twig' %}
+{% set breadcrumb_parents = [{label: entry.name, url: path('admin_directory_edit', context)}] %}
+{% block title %}{{ 'Invite an owner'|trans({}, 'directory', language) }}{% endblock %}
+{% block body %}
+    <article class="plugin-workspace" lang="{{ language }}">
+        <header class="page-heading">
+            <div><h1>{{ 'Invite an owner'|trans({}, 'directory', language) }}</h1><p>{{ entry.name }}</p></div>
+            <a class="button button-secondary" href="{{ path('admin_directory_edit', context) }}">{{ 'Back to editing'|trans({}, 'directory', language) }}</a>
+        </header>
+        <section class="panel plugin-form-panel">
+            <p>{{ 'If this address belongs to an active, verified account, the account will be linked. Otherwise, an invitation will be sent to that address. The link can be used once within seven days.'|trans({}, 'directory', language) }}</p>
+            {{ form_start(inviteForm) }}
+                {{ form_widget(inviteForm) }}
+            {{ form_end(inviteForm) }}
+            {% if pendingInvitation %}
+                {{ form_start(revokeForm) }}
+                    <p>{{ 'Last invited address: %email%'|trans({'%email%': pendingInvitation.email}, 'directory', language) }}</p>
+                    {{ form_widget(revokeForm) }}
+                    <button class="button button-secondary danger-text" type="submit">{{ 'Revoke invitation'|trans({}, 'directory', language) }}</button>
+                {{ form_end(revokeForm) }}
+            {% endif %}
+        </section>
+    </article>
+{% endblock %}
