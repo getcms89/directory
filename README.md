@@ -19,3 +19,7 @@ The JSON array uses id, name, category, address and description. Categories are 
 Use the deployment's database backup for the directory entries and CMS media storage for originals. CMS89’s content archive does not include extension tables.
 
 Published entries have an editorial or compact presentation, selected on the page’s Directory block. Theme packages can override the optional `record` template for `record.kind == 'directory-entry'`. The public context is `record.layout`, `record.hasPhotos` and `record.language`. Use the rendered `slots.backLink`, `slots.heading`, `slots.gallery`, `slots.description` and `slots.practical` to arrange the entry, or `slots.content` for the default design. The same template works inside an editable page and at the standalone entry URL.
+
+## About this repository
+
+This plugin is part of [CMS89](https://github.com/Arvi89/cms89), free software under the GNU General Public License v3.0 or later. It is developed in the CMS89 monorepo, in `packages/directory`; this repository is a read-only copy for Composer, so send issues and pull requests to the monorepo.
