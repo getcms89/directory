@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Cms89\Directory;
 
-use App\Plugins\Contracts\PluginBundle;
+use Cms89\Cms\Plugins\Contracts\PluginBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;

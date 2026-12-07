@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Cms89\Directory\Infrastructure;
 
-use App\Identity\Contracts\CurrentIdentity;
-use App\Identity\Contracts\MemberNavigationProvider;
-use App\Plugins\Contracts\PluginManager;
+use Cms89\Cms\Identity\Contracts\CurrentIdentity;
+use Cms89\Cms\Identity\Contracts\MemberNavigationProvider;
+use Cms89\Cms\Plugins\Contracts\PluginManager;
 use Cms89\Directory\Application\Catalogue;
 use Cms89\Directory\Domain\Entries;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;

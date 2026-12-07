@@ -1,4 +1,4 @@
-{% extends 'admin/plugin_workspace.html.twig' %}
+{% extends '@cms/admin/plugin_workspace.html.twig' %}
 {% set breadcrumb_parents = [{label: entry.name, url: path('admin_directory_edit', context)}] %}
 {% block title %}{{ 'Invite an owner'|trans({}, 'directory', language) }} · CMS89{% endblock %}
 {% block body %}

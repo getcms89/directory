@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Cms89\Directory\Application;
 
-use App\Media\Contracts\MediaLibrary;
-use App\Shared\Error\UserFacingError;
+use Cms89\Cms\Media\Contracts\MediaLibrary;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Cms89\Directory\Domain\Categories;
 use Cms89\Directory\Domain\Category;
 use Cms89\Directory\Domain\DirectoryConflict;

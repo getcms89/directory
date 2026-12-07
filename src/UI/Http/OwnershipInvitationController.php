@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Cms89\Directory\UI\Http;
 
-use App\Identity\Contracts\ActiveAccounts;
-use App\Identity\Contracts\CurrentIdentity;
-use App\Identity\Contracts\InvitedAccountRegistration;
-use App\Plugins\Contracts\PluginListContext;
-use App\Plugins\Contracts\PluginManager;
-use App\Shared\Error\UserFacingError;
+use Cms89\Cms\Identity\Contracts\ActiveAccounts;
+use Cms89\Cms\Identity\Contracts\CurrentIdentity;
+use Cms89\Cms\Identity\Contracts\InvitedAccountRegistration;
+use Cms89\Cms\Plugins\Contracts\PluginListContext;
+use Cms89\Cms\Plugins\Contracts\PluginManager;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Cms89\Directory\Application\AssignOwner;
 use Cms89\Directory\Application\Catalogue;
 use Cms89\Directory\Application\InvitationMailer;

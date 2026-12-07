@@ -1,4 +1,4 @@
-{% extends 'admin/plugin_workspace.html.twig' %}
+{% extends '@cms/admin/plugin_workspace.html.twig' %}
 {% set language = plugin.settings.language %}
 {% block title %}{{ 'Directory'|trans({}, 'directory', language) }} · CMS89{% endblock %}
 {% block body %}
@@ -39,7 +39,7 @@
                     {{ form_widget(settingsForm) }}
                     <button type="submit" class="button">{{ 'Save settings'|trans({}, 'directory', language) }}</button>
                 {{ form_end(settingsForm) }}
-                {% include 'admin/_plugin_placements.html.twig' with {setup: block_setup('directory.entries'), language} only %}
+                {% include '@cms/admin/_plugin_placements.html.twig' with {setup: block_setup('directory.entries'), language} only %}
             </section>
         </div>
     </article>

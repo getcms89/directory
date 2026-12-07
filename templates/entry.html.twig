@@ -1,6 +1,6 @@
-{% extends 'public_base.html.twig' %}
-{% import 'document.html.twig' as rich %}
-{% import '_seo.html.twig' as search %}
+{% extends '@cms/public_base.html.twig' %}
+{% import '@cms/document.html.twig' as rich %}
+{% import '@cms/_seo.html.twig' as search %}
 {% if ownerPreview|default(false) %}
     {% set breadcrumb_parents = [
         {label: 'My account'|trans({}, 'directory', language), url: path('member_account')},
@@ -109,6 +109,6 @@
     {% set pageFallback %}<article class="reading">{{ content }}</article>{% endset %}
     {{ theme_render('page', {
         page: {title: entry.name, slug: 'directory-entry', showTitle: false, showDate: false, isHomepage: false, publishedAt: '', publishedDate: ''},
-        urls: {home: path('app_home')}
+        urls: {home: path('cms89_home')}
     }, {backLink: '', header: '', content: content}, pageFallback) }}
 {% endblock %}

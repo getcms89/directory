@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Cms89\Directory\UI;
 
-use App\Content\Contracts\BlockPresentation;
-use App\Content\Contracts\DynamicBlockRenderer;
+use Cms89\Cms\Content\Contracts\BlockPresentation;
+use Cms89\Cms\Content\Contracts\DynamicBlockRenderer;
 use Cms89\Directory\Application\Catalogue;
 use Cms89\Directory\Application\DirectoryQuery;
 use Cms89\Directory\DirectoryPlugin;

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Cms89\Directory\Application;
 
-use App\Content\Contracts\DocumentFormat;
-use App\Shared\Error\UserFacingError;
+use Cms89\Cms\Content\Contracts\DocumentFormat;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Cms89\Directory\Domain\Entry;
 use Cms89\Directory\Domain\EntryData;
 

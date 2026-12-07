@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Cms89\Directory\UI\Http;
 
-use App\Plugins\Contracts\PluginListContext;
-use App\Shared\Error\UserFacingError;
+use Cms89\Cms\Plugins\Contracts\PluginListContext;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Cms89\Directory\Application\Catalogue;
 use Cms89\Directory\Application\DeleteCategory;
 use Cms89\Directory\Application\SaveCategory;

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Cms89\Directory\Infrastructure;
 
-use App\Backups\Contracts\RetainedMediaAssets;
-use App\Media\Contracts\MediaUsageProvider;
-use App\Media\Contracts\MediaUse;
-use App\Plugins\Contracts\PluginManager;
+use Cms89\Cms\Backups\Contracts\RetainedMediaAssets;
+use Cms89\Cms\Media\Contracts\MediaUsageProvider;
+use Cms89\Cms\Media\Contracts\MediaUse;
+use Cms89\Cms\Plugins\Contracts\PluginManager;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Query\QueryBuilder;

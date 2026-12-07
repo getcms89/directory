@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Cms89\Directory\Infrastructure;
 
-use App\Plugins\Contracts\PluginManager;
-use App\Site\Contracts\NavigationTarget;
-use App\Site\Contracts\NavigationTargetProvider;
-use App\Site\Contracts\SitemapEntry;
-use App\Site\Contracts\SitemapProvider;
+use Cms89\Cms\Plugins\Contracts\PluginManager;
+use Cms89\Cms\Site\Contracts\NavigationTarget;
+use Cms89\Cms\Site\Contracts\NavigationTargetProvider;
+use Cms89\Cms\Site\Contracts\SitemapEntry;
+use Cms89\Cms\Site\Contracts\SitemapProvider;
 use Cms89\Directory\Application\Catalogue;
 use Cms89\Directory\Domain\Entries;
 use Cms89\Directory\Domain\Entry;

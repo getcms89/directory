@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Cms89\Directory;
 
-use App\Plugins\Contracts\PluginDefinition;
-use App\Plugins\Contracts\PluginProvider;
-use App\Shared\Error\UserFacingError;
+use Cms89\Cms\Plugins\Contracts\PluginDefinition;
+use Cms89\Cms\Plugins\Contracts\PluginProvider;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 #[AutoconfigureTag('cms89.plugin')]
@@ -19,7 +19,7 @@ final readonly class DirectoryPlugin implements PluginProvider
         return new PluginDefinition(
             id: 'directory',
             name: 'Directory',
-            version: '2.0.0', apiVersion: 2,
+            version: '2.0.0', apiVersion: 3,
             description: 'A searchable directory with categories, an interactive map and owner-managed entries.',
             settingsRoute: 'admin_directory',
             stylesheets: ['bundles/cms89directory/directory.css'],

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Cms89\Directory\Infrastructure;
 
-use App\Plugins\Contracts\PluginManager;
+use Cms89\Cms\Plugins\Contracts\PluginManager;
 use Cms89\Directory\Contracts\OwnerBusiness;
 use Cms89\Directory\Contracts\OwnerBusinesses;
 use Cms89\Directory\Domain\Entry;

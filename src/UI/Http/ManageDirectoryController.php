@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Cms89\Directory\UI\Http;
 
-use App\Identity\Contracts\ActiveAccounts;
-use App\Identity\Contracts\CurrentIdentity;
-use App\Media\Contracts\MediaLibrary;
-use App\Plugins\Contracts\PluginConflict;
-use App\Plugins\Contracts\PluginListContext;
-use App\Plugins\Contracts\PluginManager;
-use App\Shared\Error\UserFacingError;
+use Cms89\Cms\Identity\Contracts\ActiveAccounts;
+use Cms89\Cms\Identity\Contracts\CurrentIdentity;
+use Cms89\Cms\Media\Contracts\MediaLibrary;
+use Cms89\Cms\Plugins\Contracts\PluginConflict;
+use Cms89\Cms\Plugins\Contracts\PluginListContext;
+use Cms89\Cms\Plugins\Contracts\PluginManager;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Cms89\Directory\Application\Catalogue;
 use Cms89\Directory\Application\DeleteEntry;
 use Cms89\Directory\Application\InvalidFormattedDescription;
