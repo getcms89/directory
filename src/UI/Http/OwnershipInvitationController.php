@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms89\Directory\UI\Http;
 
+use Cms89\Cms\Forms\Contracts\ClientNetwork;
 use Cms89\Cms\Identity\Contracts\ActiveAccounts;
 use Cms89\Cms\Identity\Contracts\CurrentIdentity;
 use Cms89\Cms\Identity\Contracts\InvitedAccountRegistration;
@@ -151,7 +152,7 @@ final class OwnershipInvitationController extends AbstractController
 
                     return $this->redirectToRoute('directory_edit', ['slug' => $invitation->entry->slug()], status: Response::HTTP_SEE_OTHER);
                 }
-                if (!$limiter->create($request->getClientIp() ?? 'unknown')->consume()->isAccepted()) {
+                if (!$limiter->create(ClientNetwork::of($request))->consume()->isAccepted()) {
                     $status = Response::HTTP_TOO_MANY_REQUESTS;
                     throw new UserFacingError('Too many attempts. Please wait a while before trying again.');
                 }
